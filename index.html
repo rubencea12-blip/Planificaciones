@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1210">
+<title>Mis planificaciones</title>
+<style>
+:root {
+  --bg: #f3f6f4; --surface: #ffffff; --surface-2: #eaf0ed; --field: #ffffff;
+  --text: #11201a; --muted: #5b6f65; --line: rgba(14,40,30,.10); --line-2: rgba(14,40,30,.20);
+  --accent: #0e8a62; --accent-ink: #ffffff; --accent-soft: rgba(14,138,98,.12); --accent-text: #0a6b4b;
+  --amber: #b45309; --danger: #c2410c; --danger-soft: rgba(194,65,12,.10); --ok: #0e8a62;
+  --glass: rgba(243,246,244,.82); --shadow: 0 1px 2px rgba(10,30,20,.06), 0 12px 32px rgba(10,30,20,.06);
+  --glow: radial-gradient(900px 480px at 85% -8%, rgba(14,138,98,.10), transparent 60%), radial-gradient(700px 420px at -5% 8%, rgba(245,158,11,.07), transparent 60%);
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+:root[data-tema="oscuro"] {
+  --bg: #0b1210; --surface: #111c18; --surface-2: #17251f; --field: #0c1511;
+  --text: #e9f2ee; --muted: #92a89e; --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.17);
+  --accent: #34d399; --accent-ink: #04271c; --accent-soft: rgba(52,211,153,.14); --accent-text: #6ee7b7;
+  --amber: #fbbf24; --danger: #f87171; --danger-soft: rgba(248,113,113,.12); --ok: #34d399;
+  --glass: rgba(11,18,16,.74); --shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 14px 36px rgba(0,0,0,.38);
+  --glow: radial-gradient(900px 480px at 85% -8%, rgba(52,211,153,.14), transparent 60%), radial-gradient(700px 420px at -5% 8%, rgba(251,191,36,.08), transparent 60%);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; font: 16px/1.55 var(--font); color: var(--text); background: var(--bg) var(--glow) no-repeat fixed; min-height: 100vh; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.18; letter-spacing: -0.02em; font-weight: 700; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.ic { display: inline-flex; width: 1.15em; height: 1.15em; flex: none; }
+.ic svg { width: 100%; height: 100%; }
+
+/* Barra superior */
+.top { position: sticky; top: 0; z-index: 30; background: var(--glass); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+.top .wrap { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; padding-block: 10px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; background: none; border: 0; padding: 4px 0; margin-right: auto; font-weight: 800; font-size: 1.08rem; letter-spacing: -0.02em; }
+.logo .mark { width: 34px; height: 34px; border-radius: 11px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+#saved { font-size: .82rem; color: var(--muted); }
+
+/* Botones */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font-weight: 600; font-size: .94rem; text-decoration: none; transition: transform .12s, border-color .15s, filter .15s, background .15s; }
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: scale(.98); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.soft { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); }
+.btn.soft:hover { border-color: var(--accent); }
+.btn.ghost { background: transparent; }
+.btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.sm { min-height: 38px; padding: 6px 12px; font-size: .88rem; border-radius: 10px; }
+.btn.lg { min-height: 52px; padding: 12px 22px; font-size: 1rem; border-radius: 14px; }
+.btn.icon-only { width: 42px; min-height: 42px; padding: 0; }
+.btn:disabled { opacity: .35; cursor: default; }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+main { padding-block: 26px 90px; }
+.pagehead { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+.pagehead h1 { font-size: clamp(1.9rem, 6vw, 2.8rem); }
+.sub { margin: 6px 0 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+
+/* Anillo de progreso */
+.ring { position: relative; display: grid; place-items: center; flex: none; }
+.ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ring .rb { fill: none; stroke: var(--line-2); stroke-width: 5; }
+.ring .rf { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset .45s ease; }
+.ring b { font-size: .78rem; font-variant-numeric: tabular-nums; }
+
+/* Listado */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+.pcard { padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; transition: transform .15s, border-color .15s; }
+.pcard:hover { transform: translateY(-2px); border-color: var(--line-2); }
+.pcard .top-row { display: flex; gap: 14px; align-items: center; }
+.pcard h3 { font-size: 1.2rem; overflow-wrap: anywhere; }
+.meta { color: var(--muted); font-size: .9rem; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { font-size: .78rem; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--surface-2); color: var(--muted); }
+.pcard .acts-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+.empty { padding: 40px 20px; text-align: center; color: var(--muted); border: 2px dashed var(--line-2); border-radius: 20px; }
+.empty p { margin: 0 0 14px; }
+
+/* Barra del proyecto */
+.ptool { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
+.ptool .sp { flex: 1; }
+.seg { display: inline-flex; padding: 4px; gap: 4px; background: var(--surface-2); border-radius: 14px; border: 1px solid var(--line); }
+.seg button { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; padding: 8px 14px; border-radius: 10px; font-weight: 600; min-height: 38px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pgrid { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 30px; align-items: start; }
+.toc { position: sticky; top: 84px; display: grid; gap: 2px; }
+.toc a { display: block; padding: 9px 12px; border-radius: 10px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: .92rem; }
+.toc a:hover { background: var(--surface-2); color: var(--text); }
+
+/* Formulario */
+.panel { padding: 22px; margin-bottom: 18px; scroll-margin-top: 84px; }
+.ph { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.ph h2 { font-size: 1.25rem; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.fld { display: grid; gap: 6px; min-width: 0; }
+.fld.full { grid-column: 1 / -1; }
+.fld > span { font-weight: 600; font-size: .84rem; color: var(--muted); }
+input[type=text], input[type=number], textarea, select { width: 100%; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--field); min-height: 46px; transition: border-color .15s, box-shadow .15s; }
+input[type=text]:focus, input[type=number]:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+textarea { resize: vertical; line-height: 1.55; }
+textarea.auto { overflow: hidden; }
+textarea.mono { font-size: .9rem; color: var(--muted); }
+.row-item { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.row-item input { flex: 1; min-width: 0; }
+input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--line-2); background: var(--field); display: grid; place-content: center; flex: none; cursor: pointer; transition: background .15s, border-color .15s; }
+input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
+input[type=checkbox]:checked::after { content: ""; width: 12px; height: 7px; border-left: 3px solid var(--accent-ink); border-bottom: 3px solid var(--accent-ink); transform: rotate(-45deg) translate(1px, -1px); }
+.mrow { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.mrow input[type=text] { flex: 1; min-width: 0; }
+.citepanel { background: var(--surface-2); border-radius: 14px; padding: 14px; margin-top: 12px; display: grid; gap: 10px; }
+.citepanel .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.citepanel select { flex: 1; min-width: 200px; }
+.small { font-size: .86rem; color: var(--muted); margin: 0; }
+
+.acard { border: 1px solid var(--line-2); border-radius: 18px; padding: 18px; margin-bottom: 14px; background: var(--surface-2); }
+.acard.done { border-color: var(--ok); }
+.ahead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.ahead .lead { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.badge { width: 32px; height: 32px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text); display: grid; place-items: center; font-weight: 800; font-size: .95rem; }
+.ahead .tools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-2); background: var(--surface); border-radius: 99px; padding: 7px 14px; font-weight: 600; min-height: 38px; font-size: .9rem; }
+.pill.on { background: var(--ok); border-color: var(--ok); color: var(--accent-ink); }
+.acard .fld { margin-bottom: 12px; }
+.acard h4 { font-size: .86rem; color: var(--muted); margin: 8px 0 10px; font-weight: 600; letter-spacing: 0; }
+
+/* Ayuda con IA */
+.ai-panel { border-color: var(--accent); background: linear-gradient(180deg, var(--accent-soft), transparent 55%), var(--surface); }
+.notice { background: var(--accent-soft); color: var(--accent-text); border-radius: 12px; padding: 10px 14px; font-size: .9rem; margin-bottom: 14px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+.chip { border: 1px solid var(--line-2); background: var(--surface); border-radius: 99px; padding: 8px 14px; font-weight: 600; font-size: .9rem; min-height: 38px; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.opts { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.opts .fld { flex: 1; min-width: 200px; }
+.aiout { margin-top: 16px; }
+.aiout h4 { font-size: .95rem; margin-bottom: 8px; }
+
+/* Modo sala */
+.sala { max-width: 720px; margin: 0 auto; font-size: 1.08rem; }
+.shead { padding: 22px; margin-bottom: 16px; display: flex; gap: 18px; align-items: center; background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--surface); }
+.shead h2 { font-size: clamp(1.4rem, 5.5vw, 1.9rem); }
+.shead p { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
+.shead .next { margin-top: 12px; }
+details.sdet { padding: 2px 18px; margin-bottom: 12px; }
+details.sdet summary { padding: 14px 0; font-weight: 700; cursor: pointer; }
+details.sdet p { margin: 0 0 12px; white-space: pre-wrap; color: var(--muted); }
+details.sdet ul { margin: 0 0 14px; padding-left: 22px; color: var(--muted); }
+.scard { padding: 20px; margin-bottom: 16px; scroll-margin-top: 90px; transition: border-color .2s; }
+.scard.done { border-color: var(--ok); }
+.scard .st { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.scard h3 { font-size: 1.3rem; }
+.scard .desc { white-space: pre-wrap; margin: 0 0 16px; color: var(--text); }
+.scard h4 { font-size: .85rem; color: var(--muted); margin: 0 0 6px; font-weight: 600; letter-spacing: 0; }
+.chk { display: flex; align-items: center; gap: 14px; padding: 12px 4px; border-bottom: 1px solid var(--line); font-size: 1.08rem; min-height: 56px; cursor: pointer; }
+.chk:last-of-type { border-bottom: 0; }
+.chk input { width: 28px; height: 28px; }
+.chk.ticked span { text-decoration: line-through; color: var(--muted); }
+.scard .go { width: 100%; margin-top: 14px; }
+
+/* Dock móvil */
+#dockHost { display: none; }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding: 6px max(10px, env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-right, 0px)); }
+.dock .in { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; max-width: 560px; margin: 0 auto; }
+.dock button { display: grid; justify-items: center; gap: 3px; background: none; border: 0; color: var(--muted); font-size: .72rem; font-weight: 600; padding: 6px 2px; border-radius: 12px; min-height: 54px; }
+.dock button .ic { width: 22px; height: 22px; }
+.dock button[aria-pressed="true"] { color: var(--accent-text); background: var(--accent-soft); }
+
+/* Avisos y diálogos */
+#overlay { position: fixed; inset: 0; background: rgba(2,8,6,.62); backdrop-filter: blur(3px); display: grid; place-items: center; z-index: 50; padding: 16px; overflow-y: auto; }
+#overlay[hidden] { display: none; }
+.modal { background: var(--surface); border: 1px solid var(--line-2); border-radius: 22px; padding: 22px; max-width: 440px; width: 100%; box-shadow: var(--shadow); }
+.modal.wide { max-width: 640px; max-height: calc(100vh - 32px); overflow-y: auto; }
+
+.modal .muted { color: var(--muted); font-size: .92rem; }
+@media (max-width: 760px) { #btnExport .lbl, #btnImport .lbl { display: none; } #btnExport, #btnImport { width: 42px; padding: 0; } }
+.dl-list { display: grid; gap: 8px; margin: 14px 0; }
+.dl-opt { display: flex; align-items: center; gap: 14px; text-align: left; width: 100%; padding: 12px 14px; min-height: 60px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); transition: border-color .15s, background .15s, transform .12s; }
+.dl-opt:hover { border-color: var(--accent); background: var(--accent-soft); }
+.dl-opt:active { transform: scale(.99); }
+.dl-opt .ic { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; background: var(--accent-soft); color: var(--accent-text); }
+.dl-opt span { display: grid; gap: 2px; min-width: 0; }
+.dl-opt b { font-size: .98rem; }
+.dl-opt small { color: var(--muted); font-size: .84rem; line-height: 1.3; }
+.modal h3 { font-size: 1.25rem; margin-bottom: 6px; }
+.modal p { margin: 0 0 16px; }
+.modal .row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.modal .ctx { background: var(--surface-2); border-radius: 12px; padding: 10px 14px; font-size: .9rem; color: var(--muted); margin: 8px 0 4px; max-height: 110px; overflow: auto; white-space: pre-wrap; }
+#toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 30px); background: var(--text); color: var(--bg); padding: 12px 20px; border-radius: 99px; opacity: 0; pointer-events: none; transition: .25s; z-index: 60; max-width: 92vw; text-align: center; font-weight: 600; font-size: .92rem; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#banner { background: var(--danger-soft); color: var(--danger); padding: 10px 16px; text-align: center; font-size: .92rem; }
+.fade { animation: fade .28s ease both; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* Documento para imprimir */
+#printDoc { display: none; }
+.pdoc { font-family: Georgia, "Times New Roman", serif; font-size: 12pt; line-height: 1.45; color: #000; }
+.pdoc .enc { text-align: center; margin-bottom: 14pt; }
+.pdoc .enc p { margin: 2pt 0; }
+.pdoc h1 { font-size: 17pt; text-align: center; margin: 10pt 0 4pt; font-weight: 700; }
+.pdoc .per { text-align: center; margin: 0 0 12pt; }
+.pdoc h2 { font-size: 13pt; text-transform: uppercase; margin: 16pt 0 6pt; border-bottom: 1px solid #999; padding-bottom: 2pt; }
+.pdoc h3 { font-size: 12.5pt; margin: 12pt 0 3pt; font-weight: 700; }
+.pdoc p { margin: 0 0 6pt; text-align: justify; }
+.pdoc ul { margin: 0 0 6pt; padding-left: 18pt; }
+.pdoc .act { page-break-inside: avoid; }
+
+@media (max-width: 900px) { .pgrid { grid-template-columns: 1fr; } .toc { display: none; } }
+@media (max-width: 760px) {
+  body { font-size: 17px; }
+  .grid2 { grid-template-columns: 1fr; }
+  #dockHost { display: block; }
+  .desk-only { display: none !important; }
+  .panel, .acard { padding: 16px; }
+  .top .btn .lbl-long { display: none; }
+}
+@media print {
+  html, body { background: #fff !important; color: #000; }
+  .noprint, #app, #overlay, #toast, #banner, #dockHost { display: none !important; }
+  #printDoc { display: block; }
+  @page { margin: 18mm; }
+}
+</style>
+</head>
+<body>
+<header class="top noprint">
+  <div class="wrap">
+    <button class="logo" id="logo" type="button" aria-label="Ir al inicio"><span class="mark" id="logoMark"></span><span>Mis planificaciones</span></button>
+    <span id="saved" aria-live="polite"></span>
+    <button class="btn sm ghost icon-only" id="btnTema" type="button" aria-label="Cambiar entre tema claro y oscuro"></button>
+    <button class="btn sm" id="btnExport" type="button"></button>
+    <button class="btn sm" id="btnImport" type="button"></button>
+  </div>
+</header>
+<div id="banner" class="noprint" hidden></div>
+<main class="wrap" id="app"></main>
+<div id="dockHost" class="noprint"></div>
+<div id="printDoc"></div>
+<div id="overlay" class="noprint" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileImport" accept=".json,application/json" hidden>
+
+<script>
+"use strict";
+/* ---------- Utilidades ---------- */
+const KEY = "planificaciones-inicial-v1";
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const S = x => (typeof x === "string" ? x : x == null ? "" : String(x));
+const esc = s => S(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return e;
+}
+/* Íconos (trazos simples, de uso interno) */
+const IC = {
+  leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  print: '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+  doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  edit: '<path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>',
+  list: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><polyline points="9 14 11 16 15 12"/>',
+  back: '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',
+  up: '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>',
+  down: '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+  moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  spark: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  link: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  next: '<polyline points="9 18 15 12 9 6"/>',
+  open: '<path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/>'
+};
+function ic(n) {
+  const s = document.createElement("span"); s.className = "ic";
+  s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || "") + "</svg>";
+  return s;
+}
+function B(label, icon, cls, onclick, attrs) {
+  const b = el("button", Object.assign({ class: "btn " + (cls || ""), type: "button", onclick }, attrs || {}));
+  if (icon) b.append(ic(icon));
+  if (label) b.append(el("span", { text: label }));
+  return b;
+}
+function makeRing(size) {
+  const c = 2 * Math.PI * 22, node = el("div", { class: "ring", style: "width:" + size + "px;height:" + size + "px" });
+  node.innerHTML = '<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" class="rb"/><circle cx="28" cy="28" r="22" class="rf" transform="rotate(-90 28 28)" stroke-dasharray="' + c + '"/></svg><b></b>';
+  const f = node.querySelector(".rf"), t = node.querySelector("b");
+  return { node, set(pct) { f.setAttribute("stroke-dashoffset", String(c * (1 - pct / 100))); t.textContent = pct + "%"; } };
+}
+let toastT;
+function say(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 4200);
+}
+function ask(msg, okLabel, danger) {
+  return new Promise(res => {
+    const ov = $("#overlay");
+    const done = v => { ov.hidden = true; ov.replaceChildren(); ov.onclick = null; res(v); };
+    const cancel = B("Cancelar", null, "", () => done(false));
+    ov.onclick = null;
+    ov.replaceChildren(el("div", { class: "modal", role: "dialog", "aria-modal": "true" },
+      el("p", { text: msg }),
+      el("div", { class: "row" }, cancel, B(okLabel || "Aceptar", null, danger ? "danger" : "primary", () => done(true)))));
+    ov.hidden = false; cancel.focus();
+  });
+}
+function closeModal() { const ov = $("#overlay"); ov.hidden = true; ov.replaceChildren(); ov.onclick = null; document.removeEventListener("keydown", escClose); }
+function escClose(e) { if (e.key === "Escape") closeModal(); }
+function openModal(node) {
+  const ov = $("#overlay"); ov.replaceChildren(node); ov.hidden = false;
+  ov.onclick = e => { if (e.target === ov) closeModal(); };
+  document.addEventListener("keydown", escClose);
+}
+function autosize(t) { t.style.height = "auto"; t.style.height = (t.scrollHeight + 4) + "px"; }
+function autosizeAll() { requestAnimationFrame(() => document.querySelectorAll("textarea.auto").forEach(autosize)); }
+async function copyText(text, fallbackEl, quiet) {
+  try { await navigator.clipboard.writeText(text); if (!quiet) say("Copiado. Ya podés pegarlo."); return true; } catch (e) { /* sigue */ }
+  try {
+    if (fallbackEl) { fallbackEl.focus(); fallbackEl.select(); }
+    if (document.execCommand("copy")) { if (!quiet) say("Copiado. Ya podés pegarlo."); return true; }
+  } catch (e) { /* sigue */ }
+  if (!quiet) say("Seleccioná el texto y copialo a mano.");
+  return false;
+}
+
+/* ---------- Datos ---------- */
+let DB = { projects: [], citas: [], seeded: false, defaults: { escuela: "", anio: "", docentes: "" } };
+let storageOK = true;
+const newMat = t => ({ id: uid(), t: t || "", ok: false });
+const newAct = () => ({ id: uid(), titulo: "", descripcion: "", materiales: [], estado: "pendiente" });
+
+function normalize(r) {
+  if (!r || typeof r !== "object") return null;
+  const mats = a => Array.isArray(a) ? a.map(m => ({ id: S(m && m.id) || uid(), t: S(m && m.t), ok: !!(m && m.ok) })) : [];
+  const act = a => ({ id: S(a && a.id) || uid(), titulo: S(a && a.titulo), descripcion: S(a && a.descripcion),
+    materiales: mats(a && a.materiales), estado: a && a.estado === "realizada" ? "realizada" : "pendiente" });
+  return {
+    id: S(r.id) || uid(), escuela: S(r.escuela), anio: S(r.anio), sala: S(r.sala), docentes: S(r.docentes),
+    titulo: S(r.titulo), duracion: S(r.duracion), periodo: S(r.periodo), fundamentacion: S(r.fundamentacion),
+    propositos: Array.isArray(r.propositos) && r.propositos.length ? r.propositos.map(S) : [""],
+    actividades: Array.isArray(r.actividades) ? r.actividades.map(act) : [],
+    cierre: act(r.cierre || {}), updated: Number(r.updated) || Date.now()
+  };
+}
+function load() {
+  try {
+    localStorage.setItem(KEY + "-test", "1"); localStorage.removeItem(KEY + "-test");
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d && Array.isArray(d.projects)) {
+        DB.projects = d.projects.map(normalize).filter(Boolean);
+        DB.citas = Array.isArray(d.citas) ? d.citas.filter(c => c && c.texto).map(c => ({ id: S(c.id) || uid(), texto: S(c.texto), pag: S(c.pag) })) : [];
+        DB.seeded = !!d.seeded;
+        DB.defaults = Object.assign(DB.defaults, d.defaults || {});
+      }
+    }
+  } catch (e) { storageOK = false; }
+}
+let saveT;
+function setSaved(t) { $("#saved").textContent = t; }
+function save() { clearTimeout(saveT); setSaved("Guardando…"); saveT = setTimeout(saveNow, 250); }
+function saveNow() {
+  clearTimeout(saveT);
+  try { localStorage.setItem(KEY, JSON.stringify(DB)); setSaved("✓ Guardado"); }
+  catch (e) { storageOK = false; setSaved("No se pudo guardar"); showBanner(); }
+}
+function showBanner() {
+  const b = $("#banner"); b.hidden = storageOK;
+  b.textContent = "Este navegador no permite guardar automáticamente. Usá «Exportar respaldo» para no perder tu trabajo.";
+}
+function touch(p) { p.updated = Date.now(); save(); }
+
+function emptyProject() {
+  const f = DB.defaults;
+  return { id: uid(), escuela: f.escuela || "", anio: f.anio || String(new Date().getFullYear()), sala: "", docentes: f.docentes || "",
+    titulo: "", duracion: "", periodo: "", fundamentacion: "", propositos: [""], actividades: [newAct()],
+    cierre: { id: uid(), titulo: "", descripcion: "", materiales: [], estado: "pendiente" }, updated: Date.now() };
+}
+const M = (t, ok) => ({ id: uid(), t, ok: !!ok });
+function sampleProject() {
+  return {
+    id: uid(), escuela: "Escuela Infantil Big Bang de Chocolate", anio: "2026", sala: "Sala de 1 año «Los/as Teros»",
+    docentes: "Nombre y apellido de las docentes", titulo: "Nuestro bosque y sus tesoros", duracion: "1 mes",
+    periodo: "Fines de noviembre y primeras semanas de diciembre",
+    fundamentacion: "Durante este año, la identidad de la sala se fue construyendo en torno a la flora y la fauna autóctonas de nuestra región. A través de distintas experiencias, los niños y las niñas se acercaron a algunos animales y elementos naturales de su entorno.\n\nPara dar continuidad a ese recorrido, este mini proyecto propone explorar el bosque y conocer algunas aves y árboles característicos de la zona: el pájaro carpintero, el fío fío, el martín pescador, el coihue, el ciprés y el arrayán. Mediante fotografías, sonidos, materiales naturales y salidas, se ofrecerán oportunidades para observar, tocar, escuchar y descubrir colores, formas, movimientos y texturas, siempre junto a pares y docentes.\n\nEsta mirada se articula con el Diseño Curricular para la Educación Inicial de Río Negro (2019), que valora las experiencias sensoriales con la naturaleza desde los primeros años (p. 149) y la construcción de pequeños gestos de cuidado hacia los seres vivos y el ambiente.",
+    propositos: [
+      "Ofrecer oportunidades para conocer y explorar elementos de la flora y la fauna autóctonas de la región.",
+      "Favorecer la observación y la exploración sensorial de árboles y aves característicos del entorno.",
+      "Propiciar experiencias que permitan descubrir colores, formas, sonidos, movimientos y texturas de la naturaleza.",
+      "Promover situaciones de juego y exploración compartidas con pares y docentes.",
+      "Favorecer la expresión de sensaciones y descubrimientos a través de gestos, movimientos y palabras.",
+      "Generar experiencias que acerquen al disfrute, el respeto y el cuidado del ambiente natural."
+    ],
+    actividades: [
+      { id: uid(), titulo: "Descubrimos pequeñas aves", estado: "realizada",
+        descripcion: "Presentaremos imágenes grandes y fotografías reales del fío fío, el martín pescador y el pájaro carpintero. Nos acercaremos a cada imagen nombrando las aves y señalando colores, picos y alas. Acompañaremos con sonidos breves, invitando a mirar, señalar, escuchar e intentar imitarlos.",
+        materiales: [M("Fotografías plastificadas", true), M("Imágenes grandes", true), M("Parlante", true)] },
+      { id: uid(), titulo: "¿Cómo cantan las aves?", estado: "realizada",
+        descripcion: "Prepararemos un espacio tranquilo para escuchar cantos de aves. Reproduciremos sonidos breves y variados para que busquen de dónde provienen. Luego ofreceremos instrumentos sencillos para acompañar y descubrir distintas intensidades.",
+        materiales: [M("Audios de cantos de aves", true), M("Parlante", true), M("Sonajeros", true), M("Panderetas", true)] },
+      { id: uid(), titulo: "¡Movemos nuestras alitas!", estado: "pendiente",
+        descripcion: "Invitaremos a jugar a ser pequeños pájaros. Ofreceremos pañuelos livianos para moverlos como alas, con música de fondo. Podrán caminar, agacharse, levantarse y desplazarse libremente mientras acompañamos con consignas sencillas: «Volamos alto», «Nos escondemos».",
+        materiales: [M("Pañuelos livianos", true), M("Música", false), M("Elementos de ambientación", false)] },
+      { id: uid(), titulo: "Hojas de nuestro bosque", estado: "pendiente",
+        descripcion: "Ofreceremos hojas de coihue, ciprés y arrayán para explorar libremente. Podrán tocarlas, observar sus formas, tamaños, colores y texturas, y descubrir sus diferencias.",
+        materiales: [M("Hojas de los tres árboles recolectadas antes", false), M("Bandejas", false), M("Lupas de exploración", false)] },
+      { id: uid(), titulo: "Pequeños exploradores del bosque", estado: "pendiente",
+        descripcion: "Confeccionaremos binoculares con rollos de papel higiénico que podrán decorar y explorar. Luego los usaremos en un juego simbólico, mirando, buscando y descubriendo árboles, hojas y elementos del bosque.",
+        materiales: [M("Rollos de papel higiénico", false), M("Témperas", false), M("Pinceles", false), M("Lanas o cintas", false)] }
+    ],
+    cierre: { id: uid(), titulo: "¡Nos vamos a explorar el bosque!", estado: "pendiente",
+      descripcion: "Como cierre, realizaremos una salida a un bosque cercano. Durante el recorrido ofreceremos momentos para observar los árboles, escuchar los sonidos del ambiente, mirar hacia las ramas y reconocer algún canto de pájaro. La intención es vivir una experiencia directa con el ambiente natural, retomando lo explorado en las semanas anteriores.",
+      materiales: [M("Autorizaciones firmadas", false), M("Botiquín", false), M("Agua", false), M("Ropa de abrigo", false)] },
+    updated: Date.now()
+  };
+}
+
+/* ---------- Navegación ---------- */
+let currentId = null, mode = "edit";
+const getP = () => DB.projects.find(p => p.id === currentId);
+function go(id) { currentId = id; renderApp(); window.scrollTo(0, 0); }
+function renderApp() { if (currentId && getP()) renderProject(); else { currentId = null; renderHome(); } }
+function home() { saveNow(); currentId = null; renderHome(); window.scrollTo(0, 0); }
+
+function progress(p) {
+  const all = p.actividades.concat(p.cierre && (p.cierre.titulo || p.cierre.descripcion) ? [p.cierre] : []);
+  const done = all.filter(a => a.estado === "realizada").length;
+  return { done, total: all.length, pct: all.length ? Math.round(done * 100 / all.length) : 0 };
+}
+const fmtDate = t => new Date(t).toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric" });
+
+function renderHome() {
+  const app = $("#app"); app.replaceChildren(); $("#dockHost").replaceChildren();
+  const n = DB.projects.length;
+  app.append(el("div", { class: "pagehead fade" },
+    el("div", null, el("h1", { text: "Mis planificaciones" }), el("p", { class: "sub", text: n ? n + (n === 1 ? " proyecto" : " proyectos") : "Empezá con tu primer proyecto" })),
+    B("Nuevo proyecto", "plus", "primary lg", newProject)));
+  if (!n) {
+    app.append(el("div", { class: "empty" }, el("p", { text: "Todavía no tenés proyectos." }), B("Crear el primero", "plus", "primary", newProject)));
+    return;
+  }
+  const cards = el("div", { class: "cards" });
+  DB.projects.slice().sort((a, b) => b.updated - a.updated).forEach(p => {
+    const pr = progress(p), ring = makeRing(56); ring.set(pr.pct);
+    cards.append(el("article", { class: "card pcard fade" },
+      el("div", { class: "top-row" }, ring.node, el("div", null,
+        el("h3", { text: p.titulo || "Proyecto sin título" }),
+        el("div", { class: "meta", text: pr.done + " de " + pr.total + " propuestas realizadas" }))),
+      el("div", { class: "tags" }, [p.sala, p.anio, p.duracion].filter(Boolean).map(t => el("span", { class: "tag", text: t }))),
+      el("div", { class: "meta", text: "Editado el " + fmtDate(p.updated) }),
+      el("div", { class: "acts-row" },
+        B("Abrir", "open", "primary sm", () => { mode = innerWidth < 760 ? "sala" : "edit"; go(p.id); }),
+        B("Duplicar", "copy", "sm", () => duplicate(p)),
+        B("Eliminar", "trash", "sm ghost", () => remove(p)))));
+  });
+  app.append(cards);
+}
+function newProject() { const p = emptyProject(); DB.projects.push(p); saveNow(); mode = "edit"; go(p.id); }
+function duplicate(p) {
+  const c = JSON.parse(JSON.stringify(p));
+  c.id = uid(); c.titulo = (p.titulo || "Proyecto") + " (copia)"; c.updated = Date.now();
+  const clean = a => { a.id = uid(); a.estado = "pendiente"; a.materiales.forEach(m => { m.id = uid(); m.ok = false; }); };
+  c.actividades.forEach(clean); clean(c.cierre);
+  DB.projects.push(c); saveNow(); say("Duplicado. Las propuestas quedaron como pendientes.");
+  if (currentId) go(c.id); else renderHome();
+}
+async function remove(p) {
+  const ok = await ask("¿Eliminar «" + (p.titulo || "Proyecto sin título") + "»? Esto no se puede deshacer. Si no tenés un respaldo, se pierde.", "Eliminar", true);
+  if (!ok) return;
+  DB.projects = DB.projects.filter(x => x.id !== p.id); saveNow(); currentId = null; renderHome(); say("Proyecto eliminado.");
+}
+
+/* ---------- Pantalla de un proyecto ---------- */
+function setMode(m) { mode = m; renderProject(); window.scrollTo(0, 0); }
+function renderProject() {
+  const p = getP(), app = $("#app"); app.replaceChildren();
+  const seg = el("div", { class: "seg", role: "group", "aria-label": "Modo" },
+    el("button", { type: "button", "aria-pressed": String(mode === "edit"), onclick: () => setMode("edit") }, ic("edit"), el("span", { text: "Editar" })),
+    el("button", { type: "button", "aria-pressed": String(mode === "sala"), onclick: () => setMode("sala") }, ic("list"), el("span", { text: "Modo sala" })));
+  app.append(el("div", { class: "ptool" },
+    B("Mis planificaciones", "back", "sm", home), seg, el("span", { class: "sp" }),
+    el("span", { class: "desk-only", style: "display:contents" },
+      B("Imprimir / PDF", "print", "sm", () => printProject(p)),
+      B("Descargar", "download", "sm soft", () => modalDescargar(p)),
+      B("Duplicar", "copy", "sm ghost", () => duplicate(p)),
+      B("Eliminar", "trash", "sm ghost", () => remove(p)))));
+  if (mode === "sala") app.append(salaView(p));
+  else {
+    const toc = el("nav", { class: "toc", "aria-label": "Secciones" }, [["sec-enc", "Encabezado"], ["sec-fund", "Fundamentación"], ["sec-prop", "Propósitos"], ["sec-acts", "Propuestas"], ["sec-cierre", "Cierre"], ["sec-ia", "Ayuda con IA"]].map(([id, l]) =>
+      el("a", { href: "#" + id, text: l, onclick: e => { e.preventDefault(); const t = document.getElementById(id); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); } })));
+    app.append(el("div", { class: "pgrid fade" }, toc, editForm(p)));
+  }
+  renderDock(p);
+  autosizeAll();
+}
+function renderDock(p) {
+  const goIA = () => { if (mode !== "edit") { mode = "edit"; renderProject(); } setTimeout(() => { const t = document.getElementById("sec-ia"); if (t) t.scrollIntoView({ behavior: "smooth" }); }, 60); };
+  const d = (label, icon, fn, pressed) => el("button", { type: "button", onclick: fn, "aria-pressed": pressed == null ? null : String(pressed) }, ic(icon), el("span", { text: label }));
+  $("#dockHost").replaceChildren(el("nav", { class: "dock", "aria-label": "Acciones" }, el("div", { class: "in" },
+    d("Editar", "edit", () => setMode("edit"), mode === "edit"), d("Sala", "list", () => setMode("sala"), mode === "sala"),
+    d("Imprimir", "print", () => printProject(p)), d("Descargar", "download", () => modalDescargar(p)), d("IA", "spark", goIA))));
+}
+
+/* ---- Edición ---- */
+function section(title, id, actions, ...kids) {
+  return el("section", { class: "card panel", id }, el("div", { class: "ph" }, el("h2", { text: title }), actions || null), ...kids);
+}
+function field(p, key, label, o) {
+  o = o || {};
+  const inp = el("input", { type: "text", placeholder: o.ph || "", autocomplete: "off" });
+  inp.value = p[key] || "";
+  inp.addEventListener("input", () => {
+    p[key] = inp.value;
+    if (key === "escuela" || key === "anio" || key === "docentes") DB.defaults[key] = inp.value;
+    touch(p);
+  });
+  return el("label", { class: "fld" + (o.full ? " full" : "") }, el("span", { text: label }), inp);
+}
+function editForm(p) {
+  const wrap = el("div");
+  wrap.append(section("Encabezado institucional", "sec-enc", null, el("div", { class: "grid2" },
+    field(p, "escuela", "Nombre de la escuela", { ph: "Ej: Escuela Infantil Big Bang de Chocolate", full: true }),
+    field(p, "anio", "Año", { ph: "2026" }),
+    field(p, "sala", "Sala", { ph: "Ej: Sala de 1 año «Los/as Teros»" }),
+    field(p, "docentes", "Docentes", { ph: "Nombre y apellido", full: true }),
+    field(p, "titulo", "Título del proyecto o unidad", { ph: "Ej: Nuestro bosque y sus tesoros", full: true }),
+    field(p, "duracion", "Duración", { ph: "Ej: 1 mes" }),
+    field(p, "periodo", "Fecha de inicio / período", { ph: "Ej: fines de noviembre y diciembre" }))));
+  wrap.append(fundSection(p), propSection(p), actsSection(p), cierreSection(p), aiSection(p));
+  return wrap;
+}
+
+function fundSection(p) {
+  const ta = el("textarea", { class: "auto", rows: "8", placeholder: "Escribí acá por qué proponés este proyecto…", "aria-label": "Fundamentación" });
+  ta.value = p.fundamentacion;
+  ta.addEventListener("input", () => { p.fundamentacion = ta.value; autosize(ta); touch(p); });
+  const panel = el("div", { class: "citepanel", hidden: true });
+  const insert = txt => {
+    const sep = ta.value && !ta.value.endsWith("\n\n") ? (ta.value.endsWith("\n") ? "\n" : "\n\n") : "";
+    ta.value += sep + txt; p.fundamentacion = ta.value; autosize(ta); touch(p); ta.focus(); say("Cita insertada.");
+  };
+  const cite = (t, pag) => "«" + t.trim() + "» (Diseño Curricular para la Educación Inicial de Río Negro, 2019, p. " + (pag.trim() || "__") + ").";
+  function drawPanel() {
+    panel.replaceChildren();
+    const sel = el("select", { "aria-label": "Citas guardadas" });
+    if (!DB.citas.length) sel.append(el("option", { value: "", text: "Todavía no guardaste citas" }));
+    DB.citas.forEach(c => sel.append(el("option", { value: c.id, text: (c.texto.length > 70 ? c.texto.slice(0, 70) + "…" : c.texto) + (c.pag ? " (p. " + c.pag + ")" : "") })));
+    const nt = el("textarea", { rows: "3", placeholder: "Pegá acá la cita textual del Diseño Curricular", "aria-label": "Texto de la cita" });
+    const np = el("input", { type: "text", placeholder: "Página (ej: 149)", "aria-label": "Página" });
+    panel.append(
+      el("p", { class: "small", text: "El texto de las citas lo ponés vos, copiándolo del Diseño Curricular. Las que guardes quedan disponibles para otros proyectos." }),
+      el("div", { class: "row" }, sel,
+        B("Insertar", null, "sm primary", () => { const c = DB.citas.find(x => x.id === sel.value); if (c) insert(cite(c.texto, c.pag)); }),
+        B("Quitar de mis citas", null, "sm ghost", () => { DB.citas = DB.citas.filter(x => x.id !== sel.value); save(); drawPanel(); })),
+      el("div", { class: "row" }, B("Insertar plantilla para completar", null, "sm", () => insert("«…» (Diseño Curricular para la Educación Inicial de Río Negro, 2019, p. __)."))),
+      el("details", null, el("summary", { text: "Guardar una cita nueva" }), nt, np,
+        el("div", { class: "row", style: "margin-top:8px" }, B("Guardar e insertar", null, "sm primary", () => {
+          if (!nt.value.trim()) { say("Pegá primero el texto de la cita."); return; }
+          DB.citas.push({ id: uid(), texto: nt.value.trim(), pag: np.value.trim() }); save(); insert(cite(nt.value, np.value)); drawPanel();
+        }))));
+  }
+  const cbtn = B("Cita del Diseño Curricular", "book", "sm", () => {
+    panel.hidden = !panel.hidden; cbtn.setAttribute("aria-expanded", String(!panel.hidden)); if (!panel.hidden) drawPanel();
+  }, { "aria-expanded": "false" });
+  const abtn = B("Modificar con IA", "spark", "sm soft", () => modalIA(p, {
+    tipo: "texto", etiqueta: "la fundamentación", texto: p.fundamentacion, aplicarLabel: "Reemplazar la fundamentación",
+    apply: txt => { p.fundamentacion = cleanTxt(txt); touch(p); return true; } }));
+  return section("Fundamentación", "sec-fund", el("div", { class: "btnrow", style: "margin:0" }, cbtn, abtn), ta, panel);
+}
+
+function propSection(p) {
+  const list = el("div");
+  function draw(focus) {
+    list.replaceChildren();
+    p.propositos.forEach((txt, i) => {
+      const inp = el("input", { type: "text", placeholder: "Escribí un propósito…", "aria-label": "Propósito " + (i + 1) });
+      inp.value = txt;
+      inp.addEventListener("input", () => { p.propositos[i] = inp.value; touch(p); });
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); p.propositos.splice(i + 1, 0, ""); touch(p); draw(i + 1); } });
+      list.append(el("div", { class: "row-item" }, inp,
+        B("", "trash", "icon-only ghost", () => { p.propositos.splice(i, 1); if (!p.propositos.length) p.propositos.push(""); touch(p); draw(Math.max(0, i - 1)); },
+          { title: "Quitar", "aria-label": "Quitar propósito " + (i + 1) })));
+    });
+    if (focus != null) { const ins = list.querySelectorAll("input"); if (ins[focus]) ins[focus].focus(); }
+  }
+  draw();
+  const abtn = B("Modificar con IA", "spark", "sm soft", () => modalIA(p, {
+    tipo: "propositos", etiqueta: "los propósitos", texto: p.propositos.filter(x => x.trim()).map(x => "- " + x.trim()).join("\n"), aplicarLabel: "Reemplazar los propósitos",
+    apply: txt => { const items = linesOf(txt); if (!items.length) return false; p.propositos = items; touch(p); return true; } }));
+  return section("Propósitos", "sec-prop", abtn, list, B("Agregar propósito", "plus", "sm", () => { p.propositos.push(""); touch(p); draw(p.propositos.length - 1); }));
+}
+
+function actCard(p, a, o) {
+  const card = el("article", { class: "acard", "data-act": a.id });
+  const estadoBtn = el("button", { class: "pill", type: "button" });
+  const setEstado = () => { const r = a.estado === "realizada"; estadoBtn.replaceChildren(r ? ic("check") : "", el("span", { text: r ? "Realizada" : "Pendiente" })); estadoBtn.classList.toggle("on", r); card.classList.toggle("done", r); };
+  estadoBtn.addEventListener("click", () => { a.estado = a.estado === "realizada" ? "pendiente" : "realizada"; setEstado(); touch(p); });
+  setEstado();
+  const tools = el("div", { class: "tools" }, estadoBtn);
+  if (!o.isCierre) {
+    tools.append(
+      B("", "up", "icon-only sm ghost", () => { p.actividades.splice(o.index - 1, 0, p.actividades.splice(o.index, 1)[0]); touch(p); o.redraw(); }, { title: "Subir", "aria-label": "Subir propuesta", disabled: o.index === 0 ? true : null }),
+      B("", "down", "icon-only sm ghost", () => { p.actividades.splice(o.index + 1, 0, p.actividades.splice(o.index, 1)[0]); touch(p); o.redraw(); }, { title: "Bajar", "aria-label": "Bajar propuesta", disabled: o.index === o.total - 1 ? true : null }),
+      B("", "trash", "icon-only sm ghost", async () => {
+        if (!(await ask("¿Eliminar esta propuesta?", "Eliminar", true))) return;
+        p.actividades.splice(o.index, 1); touch(p); o.redraw();
+      }, { title: "Eliminar", "aria-label": "Eliminar propuesta" }));
+  }
+  const t = el("input", { type: "text", class: "t-title", placeholder: o.isCierre ? "Ej: ¡Nos vamos a explorar el bosque!" : "Título de la propuesta" });
+  t.value = a.titulo; t.addEventListener("input", () => { a.titulo = t.value; touch(p); });
+  const d = el("textarea", { class: "auto", rows: "4", placeholder: "Descripción y desarrollo: qué se va a hacer, cómo, con qué consignas…" });
+  d.value = a.descripcion; d.addEventListener("input", () => { a.descripcion = d.value; autosize(d); touch(p); });
+  const mlist = el("div");
+  function drawM(focus) {
+    mlist.replaceChildren();
+    a.materiales.forEach((m, j) => {
+      const cb = el("input", { type: "checkbox", "aria-label": "Ya lo conseguí" }); cb.checked = m.ok;
+      cb.addEventListener("change", () => { m.ok = cb.checked; touch(p); });
+      const mi = el("input", { type: "text", placeholder: "Material…" }); mi.value = m.t;
+      mi.addEventListener("input", () => { m.t = mi.value; touch(p); });
+      mi.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); a.materiales.splice(j + 1, 0, newMat()); touch(p); drawM(j + 1); } });
+      mlist.append(el("div", { class: "mrow" }, cb, mi, B("", "trash", "icon-only sm ghost", () => { a.materiales.splice(j, 1); touch(p); drawM(Math.max(0, j - 1)); }, { title: "Quitar", "aria-label": "Quitar material" })));
+    });
+    if (focus != null) { const ts = mlist.querySelectorAll("input[type=text]"); if (ts[focus]) ts[focus].focus(); }
+  }
+  drawM();
+  const stringify = () => (a.titulo ? "Título: " + a.titulo + "\n" : "") + "Descripción: " + a.descripcion + "\nMateriales: " + a.materiales.map(m => m.t.trim()).filter(Boolean).join("; ");
+  card.append(
+    el("div", { class: "ahead" }, el("div", { class: "lead" }, el("span", { class: "badge", text: o.isCierre ? "★" : String(o.index + 1) }), el("span", { text: o.isCierre ? "Actividad de cierre / salida" : "Propuesta" })), tools),
+    el("label", { class: "fld" }, el("span", { text: "Título" }), t),
+    el("label", { class: "fld" }, el("span", { text: "Descripción / desarrollo" }), d),
+    el("h4", { text: "Materiales (tildá lo que ya conseguiste)" }), mlist,
+    el("div", { class: "btnrow", style: "margin-top:4px" },
+      B("Agregar material", "plus", "sm", () => { a.materiales.push(newMat()); touch(p); drawM(a.materiales.length - 1); }),
+      B("Modificar con IA", "spark", "sm soft", () => modalIA(p, {
+        tipo: "actividad", etiqueta: o.isCierre ? "la actividad de cierre" : "una propuesta", texto: a.titulo || a.descripcion ? stringify() : "", aplicarLabel: "Reemplazar esta propuesta",
+        apply: txt => {
+          const r = parseActs(txt)[0]; if (!r) return false;
+          a.titulo = r.titulo; a.descripcion = r.descripcion; a.materiales = r.materiales; touch(p); return true;
+        } }))));
+  return card;
+}
+function actsSection(p) {
+  const list = el("div");
+  function draw(focus) {
+    list.replaceChildren();
+    p.actividades.forEach((a, i) => list.append(actCard(p, a, { index: i, total: p.actividades.length, redraw: draw })));
+    if (focus) { const f = list.querySelector(focus); if (f) f.focus(); }
+    autosizeAll();
+  }
+  draw();
+  return section("Propuestas / actividades", "sec-acts", null, list, B("Agregar propuesta", "plus", "primary", () => {
+    const a = newAct(); p.actividades.push(a); touch(p); draw('[data-act="' + a.id + '"] .t-title');
+  }));
+}
+function cierreSection(p) { return section("Actividad de cierre / salida", "sec-cierre", null, actCard(p, p.cierre, { isCierre: true })); }
+
+/* ---- IA: abrir ChatGPT o Claude con el pedido ya escrito ---- */
+const cleanTxt = s => S(s).replace(/\*+/g, "").trim();
+const linesOf = t => t.split("\n").map(s => cleanTxt(s).replace(/^[\s\-–•\d.)]+/, "").trim()).filter(Boolean);
+function aiUrl(site, prompt) {
+  const base = site === "chatgpt" ? "https://chatgpt.com/?q=" : "https://claude.ai/new?q=";
+  const u = base + encodeURIComponent(prompt);
+  return u.length <= 3800 ? u : null;
+}
+function openAI(site, prompt) {
+  const u = aiUrl(site, prompt);
+  copyText(prompt, null, true);
+  window.open(u || (site === "chatgpt" ? "https://chatgpt.com/" : "https://claude.ai/new"), "_blank", "noopener");
+  say(u ? "Se abre con el pedido escrito. Si no aparece, pegalo: ya está copiado." : "El pedido es largo: ya está copiado. Pegalo con Ctrl+V (o mantené apretado en el celular).");
+}
+function aiRow(getPrompt) {
+  return el("div", { class: "btnrow" },
+    B("Abrir en ChatGPT", "link", "primary", () => openAI("chatgpt", getPrompt())),
+    B("Abrir en Claude", "link", "soft", () => openAI("claude", getPrompt())),
+    B("Copiar pedido", "copy", "ghost", () => copyText(getPrompt())));
+}
+function ctx(p) {
+  const props = p.propositos.filter(x => x.trim()).map(x => "- " + x.trim()).join("\n") || "(todavía sin propósitos)";
+  const acts = p.actividades.filter(a => a.titulo.trim()).map(a => "- " + a.titulo.trim()).join("\n") || "(ninguna todavía)";
+  return "Soy docente de Nivel Inicial en Río Negro, Argentina.\nSala: " + (p.sala || "(sin indicar)") + "\nProyecto: «" + (p.titulo || "(sin título)") + "»\nDuración: " + (p.duracion || "(sin indicar)") +
+    "\nPropósitos del proyecto:\n" + props + "\nPropuestas que ya tengo:\n" + acts;
+}
+const BASE = "\nNo incluyas nombres ni datos de niños o niñas. No uses negritas ni asteriscos. Usá un lenguaje claro y cálido, en plural docente (por ejemplo: «Ofreceremos…», «Invitaremos…»).";
+const CHIPS = [
+  ["Mejorar redacción", "Mejorá la redacción manteniendo el sentido y las ideas."],
+  ["Más breve", "Hacelo más breve y directo, sin perder lo esencial."],
+  ["Más lúdico y sensorial", "Hacelo más lúdico y sensorial, con más exploración a través de los sentidos."],
+  ["Más simple", "Simplificá el lenguaje y los pasos para que sea fácil de llevar a cabo en la sala."],
+  ["Agregar variantes", "Sumá 2 variantes posibles para llevarlo a cabo, con otros materiales."],
+  ["Materiales reciclables", "Adaptalo para usar materiales reciclables o fáciles de conseguir."]
+];
+function promptModificar(p, o, instr) {
+  const fmt = o.tipo === "actividad" ? "\n\nRespondé SOLO en este formato exacto:\nTítulo: …\nDescripción: …\nMateriales: material 1; material 2; material 3"
+    : o.tipo === "propositos" ? "\n\nRespondé solo con la lista, un propósito por línea, sin numeración ni introducción." : "\n\nRespondé solo con el texto resultante, sin introducción.";
+  const vacio = !o.texto.trim();
+  return ctx(p) + "\n\n" + (vacio ? "Todavía no escribí " + o.etiqueta + "." : "Este es " + o.etiqueta + " de mi planificación:\n\n" + o.texto) +
+    "\n\nPedido: " + (vacio ? "Escribilo desde cero a partir del contexto del proyecto." + (instr.custom ? " " + instr.text : "") : instr.text) + BASE + fmt;
+}
+function modalIA(p, o) {
+  let instr = { text: CHIPS[0][1], custom: false }, chipIdx = 0, resp = "";
+  const ta = el("textarea", { rows: "6", readonly: true, class: "mono", "aria-label": "Pedido para la IA" });
+  const refresh = () => { ta.value = promptModificar(p, o, instr); };
+  const chips = el("div", { class: "chips", role: "group", "aria-label": "Qué querés hacer" });
+  const extra = el("input", { type: "text", placeholder: "O escribí tu propia indicación (ej: para una sala de 2 años)" });
+  function drawChips() {
+    chips.replaceChildren(...CHIPS.map(([l], i) => el("button", { class: "chip", type: "button", text: l, "aria-pressed": String(!instr.custom && chipIdx === i), onclick: () => { chipIdx = i; extra.value = ""; instr = { text: CHIPS[i][1], custom: false }; drawChips(); refresh(); } })));
+  }
+  extra.addEventListener("input", () => {
+    if (extra.value.trim()) instr = { text: extra.value.trim(), custom: true }; else instr = { text: CHIPS[chipIdx][1], custom: false };
+    drawChips(); refresh();
+  });
+  drawChips(); refresh();
+  const pasted = el("textarea", { rows: "5", placeholder: "Pegá acá lo que te respondió la IA" });
+  pasted.addEventListener("input", () => { resp = pasted.value; });
+  const box = el("div", { class: "modal wide", role: "dialog", "aria-modal": "true", "aria-label": "Modificar con IA" },
+    el("h3", { text: "✨ Modificar con IA" }),
+    el("p", { class: "small", style: "margin-bottom:8px", text: "Elegí qué querés hacer. Se abre ChatGPT o Claude con el pedido ya escrito. No se envía nada desde esta app." }),
+    o.texto.trim() ? el("div", { class: "ctx", text: o.texto }) : null,
+    chips, extra,
+    el("details", { style: "margin-top:12px" }, el("summary", { class: "small", text: "Ver el pedido completo" }), ta),
+    aiRow(() => ta.value),
+    el("div", { class: "aiout" }, el("h4", { text: "Cuando tengas la respuesta" }), pasted,
+      el("div", { class: "btnrow" },
+        B(o.aplicarLabel, "check", "primary", () => {
+          if (!resp.trim()) { say("Primero pegá la respuesta de la IA."); return; }
+          if (!o.apply(resp)) { say("No pude reconocer la respuesta. Revisá que tenga el formato pedido."); return; }
+          closeModal(); renderProject(); say("Listo, quedó actualizado.");
+        }),
+        B("Cerrar", null, "ghost", closeModal))));
+  openModal(box);
+}
+
+/* ---- Panel general de IA (sugerir propuestas, fundamentación, propósitos) ---- */
+const ai = { tipo: "actividades", n: 5, extra: "", resp: "" };
+function buildPrompt(p) {
+  if (ai.tipo === "actividades") {
+    return ctx(p) + "\n\nProponé " + ai.n + " propuestas nuevas de juego y exploración, adecuadas a la edad de la sala, con materiales sencillos y consignas breves." + (ai.extra.trim() ? "\nTené en cuenta: " + ai.extra.trim() : "") + BASE +
+      "\n\nRespondé SOLO con las propuestas, en este formato exacto, separando cada una con una línea que tenga solo tres guiones (---):\nTítulo: …\nDescripción: … (3 a 5 oraciones)\nMateriales: material 1; material 2; material 3\n\nNo agregues introducción ni cierre.";
+  }
+  if (ai.tipo === "fundamentacion") {
+    return ctx(p) + "\n\nRedactá una fundamentación de 2 o 3 párrafos para este proyecto: por qué es importante para esta edad, cómo se relaciona con lo trabajado en la sala y qué experiencias se ofrecerán. Podés mencionar que el proyecto se enmarca en el Diseño Curricular para la Educación Inicial de Río Negro (2019), pero NO inventes citas textuales ni números de página." + (ai.extra.trim() ? "\nTené en cuenta: " + ai.extra.trim() : "") + BASE + "\n\nRespondé solo con el texto de la fundamentación.";
+  }
+  return ctx(p) + "\n\nEscribí 5 o 6 propósitos para este proyecto, uno por línea, que empiecen con verbos como Ofrecer, Favorecer, Propiciar, Promover o Generar." + (ai.extra.trim() ? "\nTené en cuenta: " + ai.extra.trim() : "") + BASE + "\n\nRespondé solo con la lista, sin numeración ni introducción.";
+}
+function parseActs(text) {
+  const blocks = text.split(/^\s*[-–—]{3,}\s*$/m).map(s => s.trim()).filter(Boolean), out = [];
+  for (const b of blocks) {
+    const m = b.match(/T[ií]tulo\s*:?\*{0,2}\s*(.+?)\s*\n[\s*#]*Descripci[oó]n\s*:?\*{0,2}\s*([\s\S]*?)\n[\s*#]*Materiales\s*:?\*{0,2}\s*([\s\S]*)$/i);
+    if (!m) continue;
+    const mats = m[3].split(/;|\n|•/).map(s => cleanTxt(s).replace(/^[\s\-–\d.)]+/, "").trim()).filter(Boolean);
+    out.push({ id: uid(), titulo: cleanTxt(m[1]), descripcion: cleanTxt(m[2]), materiales: mats.map(t => newMat(t)), estado: "pendiente" });
+  }
+  return out;
+}
+function aiSection(p) {
+  const box = section("Ayuda con IA", "sec-ia", null);
+  box.classList.add("ai-panel");
+  const body = el("div"); box.append(body);
+  function draw() {
+    body.replaceChildren(el("div", { class: "notice", text: "Elegí qué necesitás y tocá «Abrir en ChatGPT»: se abre con el pedido ya escrito. Después copiá la respuesta y pegala acá abajo. No escribas nombres ni datos de los chicos." }));
+    const tipos = [["actividades", "Sugerir propuestas"], ["fundamentacion", "Redactar fundamentación"], ["propositos", "Redactar propósitos"]];
+    body.append(el("div", { class: "chips" }, tipos.map(([k, l]) => el("button", { class: "chip", type: "button", text: l, "aria-pressed": String(ai.tipo === k), onclick: () => { ai.tipo = k; ai.resp = ""; draw(); } }))));
+    const opts = el("div", { class: "opts" });
+    if (ai.tipo === "actividades") {
+      const n = el("input", { type: "number", min: "1", max: "10" }); n.value = ai.n;
+      n.addEventListener("input", () => { ai.n = Math.max(1, Math.min(10, Number(n.value) || 5)); refresh(); });
+      opts.append(el("label", { class: "fld", style: "max-width:150px;flex:0 0 150px" }, el("span", { text: "¿Cuántas?" }), n));
+    }
+    const x = el("input", { type: "text", placeholder: "Ej: usar materiales reciclables, que sean tranquilas" }); x.value = ai.extra;
+    x.addEventListener("input", () => { ai.extra = x.value; refresh(); });
+    opts.append(el("label", { class: "fld" }, el("span", { text: "Indicaciones extra (opcional)" }), x));
+    body.append(opts);
+    const out = el("textarea", { rows: "5", readonly: true, class: "mono", "aria-label": "Pedido para la IA" });
+    function refresh() { out.value = buildPrompt(p); }
+    refresh();
+    body.append(el("details", null, el("summary", { class: "small", text: "Ver el pedido completo" }), out), aiRow(() => out.value));
+    const resp = el("textarea", { rows: "5", placeholder: "Pegá acá lo que te respondió la IA" }); resp.value = ai.resp;
+    resp.addEventListener("input", () => { ai.resp = resp.value; });
+    const label = { actividades: "Agregar las propuestas", fundamentacion: "Agregar a la fundamentación", propositos: "Agregar los propósitos" }[ai.tipo];
+    body.append(el("div", { class: "aiout" }, el("h4", { text: "Pegá la respuesta" }), resp, el("div", { class: "btnrow" }, B(label, "check", "primary", () => apply(resp.value)))));
+  }
+  function apply(text) {
+    if (!text.trim()) { say("Primero pegá la respuesta de la IA."); return; }
+    if (ai.tipo === "actividades") {
+      const acts = parseActs(text);
+      if (!acts.length) { say("No reconocí el formato. Pedile a la IA que use el formato indicado."); return; }
+      p.actividades.push(...acts); touch(p); ai.resp = ""; say("Se agregaron " + acts.length + " propuestas.");
+    } else if (ai.tipo === "fundamentacion") {
+      p.fundamentacion = (p.fundamentacion.trim() ? p.fundamentacion.trim() + "\n\n" : "") + cleanTxt(text); touch(p); ai.resp = ""; say("Agregado a la fundamentación.");
+    } else {
+      const items = linesOf(text);
+      if (!items.length) { say("No encontré propósitos en el texto."); return; }
+      p.propositos = p.propositos.filter(x => x.trim()).concat(items); touch(p); ai.resp = ""; say("Se agregaron " + items.length + " propósitos.");
+    }
+    renderProject();
+  }
+  draw();
+  return box;
+}
+
+/* ---- Modo sala ---- */
+function salaView(p) {
+  const pr = progress(p), wrap = el("div", { class: "sala fade" });
+  const ring = makeRing(72); ring.set(pr.pct);
+  const cnt = el("p", { text: pr.done + " de " + pr.total + " propuestas realizadas" });
+  const refresh = () => { const q = progress(p); ring.set(q.pct); cnt.textContent = q.done + " de " + q.total + " propuestas realizadas"; };
+  const cards = [];
+  const nextBtn = B("Ir a la siguiente pendiente", "next", "sm soft next", () => {
+    const t = cards.find(c => !c.classList.contains("done")); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); else say("¡Todas las propuestas están realizadas!");
+  });
+  wrap.append(el("div", { class: "card shead" }, ring.node, el("div", null, el("h2", { text: p.titulo || "Proyecto sin título" }),
+    el("p", { text: [p.sala, p.duracion].filter(Boolean).join(" · ") }), cnt, nextBtn)));
+  if (p.fundamentacion.trim()) wrap.append(el("details", { class: "card sdet" }, el("summary", { text: "Fundamentación" }), el("p", { text: p.fundamentacion })));
+  const props = p.propositos.filter(x => x.trim());
+  if (props.length) wrap.append(el("details", { class: "card sdet" }, el("summary", { text: "Propósitos" }), el("ul", null, props.map(x => el("li", { text: x })))));
+  const card = (a, num) => {
+    const c = el("article", { class: "card scard" + (a.estado === "realizada" ? " done" : "") });
+    const go = B("", null, "lg go", null);
+    const setGo = () => {
+      const r = a.estado === "realizada"; go.replaceChildren(ic("check"), el("span", { text: r ? "Realizada (tocá para deshacer)" : "Marcar como realizada" }));
+      go.classList.toggle("primary", !r); c.classList.toggle("done", r);
+    };
+    go.addEventListener("click", () => { a.estado = a.estado === "realizada" ? "pendiente" : "realizada"; setGo(); touch(p); refresh(); });
+    setGo();
+    c.append(el("div", { class: "st" }, el("span", { class: "badge", text: num }), el("h3", { text: a.titulo || "Sin título" })));
+    if (a.descripcion.trim()) c.append(el("p", { class: "desc", text: a.descripcion }));
+    const mats = a.materiales.filter(m => m.t.trim());
+    if (mats.length) {
+      const head = el("h4"), upd = () => { head.textContent = "Materiales · " + mats.filter(m => m.ok).length + " de " + mats.length + " listos"; };
+      upd(); c.append(head);
+      mats.forEach(m => {
+        const cb = el("input", { type: "checkbox" }); cb.checked = m.ok;
+        const row = el("label", { class: "chk" + (m.ok ? " ticked" : "") }, cb, el("span", { text: m.t }));
+        cb.addEventListener("change", () => { m.ok = cb.checked; row.classList.toggle("ticked", m.ok); upd(); touch(p); });
+        c.append(row);
+      });
+    }
+    c.append(go); cards.push(c); return c;
+  };
+  p.actividades.forEach((a, i) => wrap.append(card(a, String(i + 1))));
+  if (p.cierre.titulo.trim() || p.cierre.descripcion.trim()) wrap.append(card(p.cierre, "★"));
+  if (!p.actividades.length) wrap.append(el("div", { class: "empty", text: "Todavía no hay propuestas. Pasá a «Editar» para agregarlas." }));
+  return wrap;
+}
+
+/* ---------- Imprimir y Word ---------- */
+const para = s => esc(s).split(/\n{2,}/).filter(x => x.trim()).map(x => "<p>" + x.replace(/\n/g, "<br>") + "</p>").join("");
+function actDoc(a) {
+  const mats = a.materiales.map(m => m.t.trim()).filter(Boolean);
+  return '<div class="act"><h3>' + esc(a.titulo || "Sin título") + "</h3>" + para(a.descripcion) +
+    (mats.length ? "<p><b>Materiales:</b> " + esc(mats.join(", ")) + ".</p>" : "") + "</div>";
+}
+function docHTML(p) {
+  const props = p.propositos.map(x => x.trim()).filter(Boolean);
+  const head = [p.escuela, p.anio].filter(Boolean).join(" - ");
+  let h = '<div class="pdoc"><div class="enc">' + (head ? "<p><b>" + esc(head) + "</b></p>" : "") + (p.sala ? "<p>" + esc(p.sala) + "</p>" : "") +
+    (p.docentes ? "<p>Docentes: " + esc(p.docentes) + "</p>" : "") + "</div><h1>" + esc(p.titulo || "Proyecto") + "</h1>" +
+    '<p class="per">' + [p.duracion && "Duración: " + esc(p.duracion), p.periodo && "Período: " + esc(p.periodo)].filter(Boolean).join(" &nbsp;|&nbsp; ") + "</p>";
+  if (p.fundamentacion.trim()) h += "<h2>Fundamentación</h2>" + para(p.fundamentacion);
+  if (props.length) h += "<h2>Propósitos</h2><ul>" + props.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+  if (p.actividades.length) h += "<h2>Propuestas</h2>" + p.actividades.map(a => actDoc(a)).join("");
+  if (p.cierre.titulo.trim() || p.cierre.descripcion.trim()) h += "<h2>Actividad de cierre</h2>" + actDoc(p.cierre);
+  return h + "</div>";
+}
+function slug(s) { return (S(s) || "planificacion").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "planificacion"; }
+function download(name, mime, content) {
+  const url = URL.createObjectURL(new Blob([content], { type: mime }));
+  const a = el("a", { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function printProject(p) {
+  saveNow(); $("#printDoc").innerHTML = docHTML(p);
+  const prev = document.title; document.title = slug(p.titulo);
+  setTimeout(() => { window.print(); document.title = prev; }, 50);
+}
+/* Texto plano (WhatsApp, mail, bloc de notas) */
+function docText(p) {
+  const props = p.propositos.map(x => x.trim()).filter(Boolean);
+  const L = [];
+  const head = [p.escuela, p.anio].filter(Boolean).join(" - ");
+  if (head) L.push(head); if (p.sala) L.push(p.sala); if (p.docentes) L.push("Docentes: " + p.docentes);
+  L.push("", (p.titulo || "Proyecto").toUpperCase());
+  const per = [p.duracion && "Duración: " + p.duracion, p.periodo && "Período: " + p.periodo].filter(Boolean).join(" | "); if (per) L.push(per);
+  const act = (a, i) => {
+    L.push("", (i ? i + ". " : "") + (a.titulo || "Sin título")); if (a.descripcion.trim()) L.push(a.descripcion.trim());
+    const m = a.materiales.map(x => x.t.trim()).filter(Boolean); if (m.length) L.push("Materiales: " + m.join(", ") + ".");
+  };
+  if (p.fundamentacion.trim()) L.push("", "FUNDAMENTACIÓN", p.fundamentacion.trim());
+  if (props.length) { L.push("", "PROPÓSITOS"); props.forEach(x => L.push("- " + x)); }
+  if (p.actividades.length) { L.push("", "PROPUESTAS"); p.actividades.forEach((a, i) => act(a, i + 1)); }
+  if (p.cierre.titulo.trim() || p.cierre.descripcion.trim()) { L.push("", "ACTIVIDAD DE CIERRE"); act(p.cierre, 0); }
+  return L.join("\n") + "\n";
+}
+
+/* Word real (.docx): se arma el zip a mano, sin librerías */
+const CRC = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const u16 = n => [n & 255, (n >> 8) & 255], u32 = n => [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255];
+  for (const [name, text] of files) {
+    const nb = enc.encode(name), d = enc.encode(text), c = crc32(d);
+    const lh = new Uint8Array([0x50, 0x4b, 3, 4, 20, 0, 0, 8, 0, 0, 0, 0, 0x21, 0, ...u32(c), ...u32(d.length), ...u32(d.length), ...u16(nb.length), 0, 0]);
+    parts.push(lh, nb, d);
+    cen.push(new Uint8Array([0x50, 0x4b, 1, 2, 20, 0, 20, 0, 0, 8, 0, 0, 0, 0, 0x21, 0, ...u32(c), ...u32(d.length), ...u32(d.length), ...u16(nb.length), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...u32(off)]), nb);
+    off += lh.length + nb.length + d.length;
+  }
+  const cl = cen.reduce((n, x) => n + x.length, 0);
+  const end = new Uint8Array([0x50, 0x4b, 5, 6, 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(cl), ...u32(off), 0, 0]);
+  return new Blob([...parts, ...cen, end], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+}
+const xe = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function docxXML(p) {
+  const run = (t, o = {}) => '<w:r><w:rPr>' + (o.b ? "<w:b/>" : "") + (o.i ? "<w:i/>" : "") + (o.sz ? '<w:sz w:val="' + o.sz + '"/>' : "") + '</w:rPr><w:t xml:space="preserve">' + xe(t) + "</w:t></w:r>";
+  const P = (runs, o = {}) => "<w:p><w:pPr>" + (o.keep ? "<w:keepNext/>" : "") + (o.bd ? '<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="999999"/></w:pBdr>' : "") +
+    '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after == null ? 120 : o.after) + '"/>' + (o.ind ? '<w:ind w:left="' + o.ind + '" w:hanging="260"/>' : "") +
+    '<w:jc w:val="' + (o.jc || "left") + '"/></w:pPr>' + runs + "</w:p>";
+  const lines = t => String(t).split("\n").map((l, i) => (i ? "<w:r><w:br/></w:r>" : "") + run(l)).join("");
+  const body = t => String(t).split(/\n{2,}/).filter(x => x.trim()).map(x => P(lines(x.trim()), { jc: "both" })).join("");
+  const H = t => P(run(t.toUpperCase(), { b: 1, sz: 25 }), { keep: 1, bd: 1, before: 240, after: 120 });
+  const act = a => {
+    const m = a.materiales.map(x => x.t.trim()).filter(Boolean);
+    return P(run(a.titulo || "Sin título", { b: 1, sz: 24 }), { keep: 1, before: 160, after: 60 }) + body(a.descripcion) +
+      (m.length ? P(run("Materiales: ", { b: 1 }) + run(m.join(", ") + "."), { jc: "both" }) : "");
+  };
+  const props = p.propositos.map(x => x.trim()).filter(Boolean), head = [p.escuela, p.anio].filter(Boolean).join(" - ");
+  let x = "";
+  if (head) x += P(run(head, { b: 1 }), { jc: "center", after: 40 });
+  if (p.sala) x += P(run(p.sala), { jc: "center", after: 40 });
+  if (p.docentes) x += P(run("Docentes: " + p.docentes), { jc: "center", after: 200 });
+  x += P(run(p.titulo || "Proyecto", { b: 1, sz: 34 }), { jc: "center", before: 160, after: 80 });
+  const per = [p.duracion && "Duración: " + p.duracion, p.periodo && "Período: " + p.periodo].filter(Boolean).join("   |   ");
+  if (per) x += P(run(per, { i: 1 }), { jc: "center", after: 200 });
+  if (p.fundamentacion.trim()) x += H("Fundamentación") + body(p.fundamentacion);
+  if (props.length) x += H("Propósitos") + props.map(t => P(run("•  " + t), { ind: 360, jc: "left", after: 60 }).replace('w:hanging="260"', 'w:hanging="260"')).join("");
+  if (p.actividades.length) x += H("Propuestas") + p.actividades.map(act).join("");
+  if (p.cierre.titulo.trim() || p.cierre.descripcion.trim()) x += H("Actividad de cierre") + act(p.cierre);
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + x +
+    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>';
+}
+function docxBlob(p) {
+  const hdr = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return zipStore([
+    ["[Content_Types].xml", hdr + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+    ["_rels/.rels", hdr + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ["word/_rels/document.xml.rels", hdr + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ["word/styles.xml", hdr + '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="24"/><w:lang w:val="es-AR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:line="300" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>'],
+    ["word/document.xml", docxXML(p)]
+  ]);
+}
+function saveBlob(name, blob) {
+  const url = URL.createObjectURL(blob), a = el("a", { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function downloadDocx(p) { saveNow(); saveBlob(slug(p.titulo) + ".docx", docxBlob(p)); say("Listo: se descargó el Word (.docx). También lo abre Google Docs."); }
+function downloadTxt(p) { saveNow(); download(slug(p.titulo) + ".txt", "text/plain;charset=utf-8", "\ufeff" + docText(p)); say("Se descargó el archivo de texto (.txt)."); }
+function downloadDoc(p) {
+  saveNow();
+  const css = "body{font-family:'Times New Roman',serif;font-size:12pt;line-height:1.4} .enc{text-align:center} h1{font-size:17pt;text-align:center} .per{text-align:center} h2{font-size:13pt;text-transform:uppercase;border-bottom:1px solid #999} h3{font-size:12.5pt} p{text-align:justify;margin:0 0 6pt}";
+  const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + esc(p.titulo) + "</title><style>" + css + "</style></head><body>" + docHTML(p) + "</body></html>";
+  download(slug(p.titulo) + ".doc", "application/msword", "\ufeff" + html);
+  say("Se descargó el Word antiguo (.doc).");
+}
+function modalDescargar(p) {
+  const opt = (icon, t, d, fn) => el("button", { type: "button", class: "dl-opt", onclick: () => { closeModal(); fn(); } },
+    ic(icon), el("span", {}, el("b", { text: t }), el("small", { text: d })));
+  openModal(el("div", { class: "modal wide", role: "dialog", "aria-modal": "true", "aria-label": "Descargar" },
+    el("h3", { text: "Descargar planificación" }),
+    el("p", { class: "muted", text: "Elegí el formato según lo que vayas a hacer con el archivo." }),
+    el("div", { class: "dl-list" },
+      opt("print", "PDF para imprimir o enviar", "Se abre la ventana de impresión: elegí «Guardar como PDF».", () => printProject(p)),
+      opt("doc", "Word (.docx)", "Para editar en Word, Google Docs o LibreOffice.", () => downloadDocx(p)),
+      opt("copy", "Copiar texto (WhatsApp o mail)", "Queda copiado para pegarlo donde quieras.", async () => { saveNow(); await copyText(docText(p)); }),
+      opt("list", "Texto simple (.txt)", "Funciona en cualquier celular o computadora.", () => downloadTxt(p)),
+      opt("doc", "Word antiguo (.doc)", "Solo si tu Word viejo no abre el .docx.", () => downloadDoc(p)),
+      opt("download", "Respaldo para volver a cargar (.json)", "Guarda este proyecto y todos los demás en la app.", exportBackup)),
+    el("div", { class: "row" }, B("Cerrar", null, "", closeModal))));
+}
+
+/* ---------- Respaldo ---------- */
+function exportBackup() {
+  saveNow();
+  const d = new Date(), ymd = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  download("planificaciones-" + ymd + ".json", "application/json", JSON.stringify({ app: "planificaciones-inicial", version: 1, exportedAt: d.toISOString(), projects: DB.projects, citas: DB.citas, defaults: DB.defaults }, null, 2));
+  say("Respaldo descargado. Guardalo en un lugar seguro.");
+}
+function importBackup(text) {
+  let d; try { d = JSON.parse(text); } catch (e) { say("Ese archivo no es un respaldo válido."); return; }
+  const arr = Array.isArray(d) ? d : d && d.projects;
+  if (!Array.isArray(arr)) { say("Ese archivo no es un respaldo válido."); return; }
+  let add = 0, upd = 0;
+  for (const raw of arr) {
+    const q = normalize(raw); if (!q) continue;
+    const i = DB.projects.findIndex(x => x.id === q.id);
+    if (i < 0) { DB.projects.push(q); add++; } else if (q.updated > DB.projects[i].updated) { DB.projects[i] = q; upd++; }
+  }
+  if (d && Array.isArray(d.citas)) d.citas.forEach(c => { if (c && c.texto && !DB.citas.some(x => x.id === c.id || x.texto === c.texto)) DB.citas.push({ id: S(c.id) || uid(), texto: S(c.texto), pag: S(c.pag) }); });
+  saveNow(); renderApp();
+  say(add || upd ? "Importados: " + add + " nuevos y " + upd + " actualizados." : "No había nada nuevo para importar.");
+}
+
+/* ---------- Inicio ---------- */
+$("#logoMark").append(ic("leaf"));
+const eb = $("#btnExport"), ib = $("#btnImport");
+eb.append(ic("download"), el("span", { class: "lbl", text: "Exportar respaldo (.json)" })); eb.setAttribute("aria-label", "Exportar respaldo");
+ib.append(ic("upload"), el("span", { class: "lbl", text: "Importar respaldo" })); ib.setAttribute("aria-label", "Importar respaldo");
+$("#logo").addEventListener("click", home);
+eb.addEventListener("click", exportBackup);
+ib.addEventListener("click", () => $("#fileImport").click());
+$("#fileImport").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => importBackup(String(r.result)); r.onerror = () => say("No se pudo leer el archivo.");
+  r.readAsText(f); e.target.value = "";
+});
+const TEMA_KEY = KEY + "-tema";
+function setTema(t) {
+  document.documentElement.dataset.tema = t;
+  const b = $("#btnTema"); b.replaceChildren(ic(t === "oscuro" ? "sun" : "moon"));
+  b.title = t === "oscuro" ? "Cambiar a tema claro" : "Cambiar a tema oscuro";
+  try { localStorage.setItem(TEMA_KEY, t); } catch (e) { /* nada */ }
+}
+let temaInicial = "oscuro";
+try { temaInicial = localStorage.getItem(TEMA_KEY) === "claro" ? "claro" : "oscuro"; } catch (e) { /* nada */ }
+setTema(temaInicial);
+$("#btnTema").addEventListener("click", () => setTema(document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro"));
+window.addEventListener("beforeunload", () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* nada */ } });
+load();
+if (!DB.seeded && !DB.projects.length) { DB.projects.push(sampleProject()); DB.seeded = true; saveNow(); }
+showBanner(); setSaved(storageOK ? "✓ Guardado" : "");
+renderHome();
+</script>
+</body>
+</html>
