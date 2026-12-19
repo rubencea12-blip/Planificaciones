@@ -189,6 +189,32 @@ details.sdet ul { margin: 0 0 14px; padding-left: 22px; color: var(--muted); }
 .bigmark { flex: none; width: 64px; height: 64px; border-radius: 20px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; box-shadow: 0 10px 30px -8px var(--accent); }
 .bigmark .ic { width: 34px; height: 34px; } .bigmark .ic svg { width: 100%; height: 100%; stroke-width: 1.8; }
 @media (max-width: 760px) { .bigmark { width: 52px; height: 52px; border-radius: 16px; } .bigmark .ic { width: 28px; height: 28px; } }
+
+.gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.thumb { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; border: 1px solid var(--line-2); background: var(--surface); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+.thumb .btn { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,.62); border-color: transparent; color: #fff; }
+.gal.sgal { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin: 10px 0 4px; }
+.modal.lb { max-width: 920px; padding: 12px; }
+.lb img { width: 100%; max-height: 74vh; object-fit: contain; border-radius: 12px; background: #000; display: block; }
+.lb .row { margin-top: 10px; }
+.tf { margin-bottom: 0; }
+.reg { margin-top: 14px; border-top: 1px dashed var(--line-2); padding-top: 10px; }
+.reg summary { cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--muted); padding: 6px 0; }
+.reg textarea { margin-top: 8px; }
+.when { display: flex; align-items: center; gap: 8px; color: var(--accent-text); font-weight: 600; font-size: .95rem; margin: 2px 0 8px; }
+.bank { border: 1px solid var(--line-2); border-radius: 14px; padding: 12px 14px; display: grid; gap: 4px; background: var(--surface); }
+.bank small { color: var(--muted); font-size: .86rem; line-height: 1.4; }
+.dl-chk { display: flex; align-items: center; gap: 10px; margin: 6px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); font-size: .92rem; font-weight: 600; cursor: pointer; }
+.dl-chk input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+.homesearch { width: 100%; max-width: 420px; margin: 0 0 16px; }
+.remind { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.pdoc .imgs { display: flex; flex-wrap: wrap; gap: 6pt; margin: 4pt 0 8pt; }
+.pdoc .imgs img { width: calc(50% - 4pt); max-height: 7.2cm; object-fit: contain; break-inside: avoid; }
+.pdoc .when { font-weight: 400; font-style: italic; }
+.found { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 6px; }
+.found li { padding: 8px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line-2); font-size: .94rem; }
+.found li.no { color: var(--muted); }
 .dl-list { display: grid; gap: 8px; margin: 14px 0; }
 .dl-opt { display: flex; align-items: center; gap: 14px; text-align: left; width: 100%; padding: 12px 14px; min-height: 60px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); transition: border-color .15s, background .15s, transform .12s; }
 .dl-opt:hover { border-color: var(--accent); background: var(--accent-soft); }
@@ -302,7 +328,11 @@ const IC = {
   link: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
   book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
   next: '<polyline points="9 18 15 12 9 6"/>',
-  open: '<path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/>'
+  open: '<path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  bookmark: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>'
 };
 function ic(n) {
   const s = document.createElement("span"); s.className = "ic";
@@ -357,21 +387,105 @@ async function copyText(text, fallbackEl, quiet) {
   return false;
 }
 
+/* ---------- Fotos: se achican y se guardan en el navegador (IndexedDB) ---------- */
+const IMG = new Map(); /* id -> {data, w, h} */
+let idb = null;
+function idbOpen() {
+  return new Promise(res => {
+    try {
+      const r = indexedDB.open(KEY + "-fotos", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("imgs", { keyPath: "id" });
+      r.onsuccess = () => res(r.result); r.onerror = () => res(null); r.onblocked = () => res(null);
+    } catch (e) { res(null); }
+  });
+}
+function idbReq(mode, fn) {
+  return new Promise(res => {
+    if (!idb) return res(null);
+    try {
+      const tx = idb.transaction("imgs", mode), rq = fn(tx.objectStore("imgs"));
+      tx.oncomplete = () => res(rq && rq.result !== undefined ? rq.result : true);
+      tx.onerror = tx.onabort = () => res(null);
+    } catch (e) { res(null); }
+  });
+}
+async function imgsInit() {
+  idb = await idbOpen(); if (!idb) return;
+  const all = await idbReq("readonly", st => st.getAll());
+  if (Array.isArray(all)) all.forEach(x => IMG.set(x.id, { data: x.data, w: x.w, h: x.h }));
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* nada */ }
+}
+function usedImgIds() { const u = new Set(); DB.projects.forEach(pr => pr.actividades.concat([pr.cierre]).forEach(a => a.imgs.forEach(i => u.add(i)))); return u; }
+function gcImgs() {
+  if (!idb || !storageOK || !DB.projects.length) return;
+  const u = usedImgIds();
+  [...IMG.keys()].forEach(id => { if (!u.has(id)) { IMG.delete(id); idbReq("readwrite", st => st.delete(id)); } });
+}
+function shrinkImage(file, max) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      try {
+        const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+        const w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h);
+        URL.revokeObjectURL(url); res({ data: c.toDataURL("image/jpeg", 0.72), w, h });
+      } catch (e) { rej(e); }
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("imagen")); };
+    im.src = url;
+  });
+}
+async function addPhotos(p, a, files, redraw) {
+  let ok = 0;
+  for (const f of files) {
+    try {
+      const r = await shrinkImage(f, 1100), id = uid();
+      IMG.set(id, r); await idbReq("readwrite", st => st.put({ id, data: r.data, w: r.w, h: r.h })); a.imgs.push(id); ok++;
+    } catch (e) { /* esa foto no se pudo leer */ }
+  }
+  if (ok) { touch(p); redraw(); }
+  say(ok ? (ok === 1 ? "Foto agregada." : ok + " fotos agregadas.") + (idb ? "" : " Ojo: este navegador no permite guardar fotos; se pierden al cerrar.") : "No pude leer esa imagen. Probá con otra (JPG o PNG).");
+}
+function lightbox(src) {
+  openModal(el("div", { class: "modal lb", role: "dialog", "aria-modal": "true", "aria-label": "Foto ampliada" },
+    el("img", { src, alt: "Foto ampliada" }), el("div", { class: "row" }, B("Cerrar", null, "", closeModal))));
+}
+function gallery(p, a, edit) {
+  const box = el("div", { class: "gal" + (edit ? "" : " sgal") });
+  function draw() {
+    box.replaceChildren();
+    a.imgs.forEach((id, i) => {
+      const m = IMG.get(id); if (!m) return;
+      box.append(el("div", { class: "thumb" },
+        el("img", { src: m.data, alt: "Foto " + (i + 1), onclick: () => lightbox(m.data) }),
+        edit ? B("", "trash", "icon-only sm", () => { a.imgs.splice(i, 1); touch(p); draw(); }, { title: "Quitar foto", "aria-label": "Quitar foto " + (i + 1) }) : null));
+    });
+    box.hidden = !box.children.length;
+  }
+  draw(); return { box, draw };
+}
+
 /* ---------- Datos ---------- */
-let DB = { projects: [], citas: [], seeded: false, defaults: { escuela: "", anio: "", docentes: "" } };
+let DB = { projects: [], citas: [], banco: [], lastBackup: 0, seeded: false, defaults: { escuela: "", anio: "", docentes: "" } };
 let storageOK = true;
 const newMat = t => ({ id: uid(), t: t || "", ok: false });
-const newAct = () => ({ id: uid(), titulo: "", descripcion: "", materiales: [], estado: "pendiente" });
+const newAct = () => ({ id: uid(), titulo: "", descripcion: "", materiales: [], estado: "pendiente", fecha: "", registro: "", imgs: [] });
+const normBanco = b => b && (S(b.titulo).trim() || S(b.descripcion).trim()) ? { id: S(b.id) || uid(), titulo: S(b.titulo), descripcion: S(b.descripcion), materiales: Array.isArray(b.materiales) ? b.materiales.map(S).filter(x => x.trim()) : [] } : null;
 
 function normalize(r) {
   if (!r || typeof r !== "object") return null;
   const mats = a => Array.isArray(a) ? a.map(m => ({ id: S(m && m.id) || uid(), t: S(m && m.t), ok: !!(m && m.ok) })) : [];
   const act = a => ({ id: S(a && a.id) || uid(), titulo: S(a && a.titulo), descripcion: S(a && a.descripcion),
-    materiales: mats(a && a.materiales), estado: a && a.estado === "realizada" ? "realizada" : "pendiente" });
+    materiales: mats(a && a.materiales), estado: a && a.estado === "realizada" ? "realizada" : "pendiente",
+    fecha: S(a && a.fecha), registro: S(a && a.registro), imgs: Array.isArray(a && a.imgs) ? a.imgs.map(S).filter(Boolean) : [] });
   return {
     id: S(r.id) || uid(), escuela: S(r.escuela), anio: S(r.anio), sala: S(r.sala), docentes: S(r.docentes),
     titulo: S(r.titulo), duracion: S(r.duracion), periodo: S(r.periodo), fundamentacion: S(r.fundamentacion),
     propositos: Array.isArray(r.propositos) && r.propositos.length ? r.propositos.map(S) : [""],
+    contenidos: Array.isArray(r.contenidos) && r.contenidos.length ? r.contenidos.map(S) : [""],
+    evaluacion: S(r.evaluacion), bibliografia: S(r.bibliografia),
     actividades: Array.isArray(r.actividades) ? r.actividades.map(act) : [],
     cierre: act(r.cierre || {}), updated: Number(r.updated) || Date.now()
   };
@@ -386,6 +500,8 @@ function load() {
         DB.projects = d.projects.map(normalize).filter(Boolean);
         DB.citas = Array.isArray(d.citas) ? d.citas.filter(c => c && c.texto).map(c => ({ id: S(c.id) || uid(), texto: S(c.texto), pag: S(c.pag) })) : [];
         DB.seeded = !!d.seeded;
+        DB.banco = Array.isArray(d.banco) ? d.banco.map(normBanco).filter(Boolean) : [];
+        DB.lastBackup = Number(d.lastBackup) || 0;
         DB.defaults = Object.assign(DB.defaults, d.defaults || {});
       }
     }
@@ -408,8 +524,16 @@ function touch(p) { p.updated = Date.now(); save(); }
 function emptyProject() {
   const f = DB.defaults;
   return { id: uid(), escuela: f.escuela || "", anio: f.anio || String(new Date().getFullYear()), sala: "", docentes: f.docentes || "",
-    titulo: "", duracion: "", periodo: "", fundamentacion: "", propositos: [""], actividades: [newAct()],
-    cierre: { id: uid(), titulo: "", descripcion: "", materiales: [], estado: "pendiente" }, updated: Date.now() };
+    titulo: "", duracion: "", periodo: "", fundamentacion: "", propositos: [""], contenidos: [""], evaluacion: "", bibliografia: "", actividades: [newAct()],
+    cierre: newAct(), updated: Date.now() };
+}
+function starterProject() {
+  const p = emptyProject();
+  p.propositos = ["Ofrecer oportunidades para explorar…", "Favorecer la expresión de…", "Propiciar situaciones de juego compartido…"];
+  p.actividades = ["Para empezar: presentamos el tema", "Exploramos con los sentidos", "Jugamos y nos expresamos", "Creamos con las manos", "Para compartir lo vivido"].map(t => { const a = newAct(); a.titulo = t; return a; });
+  p.cierre.titulo = "Salida o cierre compartido";
+  p.evaluacion = "Se observará cómo exploran los materiales, qué gestos, palabras y movimientos usan para expresarse y cómo participan en los juegos compartidos.";
+  return p;
 }
 const M = (t, ok) => ({ id: uid(), t, ok: !!ok });
 function sampleProject() {
@@ -464,33 +588,66 @@ function progress(p) {
 }
 const fmtDate = t => new Date(t).toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric" });
 
+let homeQ = "";
 function renderHome() {
   const app = $("#app"); app.replaceChildren(); $("#dockHost").replaceChildren();
   const n = DB.projects.length;
   app.append(el("div", { class: "pagehead fade" },
     el("div", { class: "homebrand" }, el("span", { class: "bigmark" }, ic("leaf")), el("div", null, el("h1", { text: "Mis planificaciones" }), el("p", { class: "sub", text: n ? n + (n === 1 ? " proyecto" : " proyectos") : "Empezá con tu primer proyecto" }))),
-    B("Nuevo proyecto", "plus", "primary lg", newProject)));
+    el("div", { class: "btnrow", style: "margin:0" }, B("Mi banco", "bookmark", "lg", () => modalBanco(null)), B("Nuevo proyecto", "plus", "primary lg", modalNuevo))));
+  const days = DB.lastBackup ? Math.floor((Date.now() - DB.lastBackup) / 864e5) : 999;
+  if (n && days >= 14) app.append(el("div", { class: "notice remind" },
+    el("span", { text: DB.lastBackup ? "Hace " + days + " días que no hacés un respaldo. Guardalo para no perder tu trabajo." : "Todavía no hiciste ningún respaldo. Guardalo para no perder tu trabajo." }),
+    B("Hacer respaldo", "download", "sm primary", exportBackup)));
   if (!n) {
-    app.append(el("div", { class: "empty" }, el("p", { text: "Todavía no tenés proyectos." }), B("Crear el primero", "plus", "primary", newProject)));
+    app.append(el("div", { class: "empty" }, el("p", { text: "Todavía no tenés proyectos." }), B("Crear el primero", "plus", "primary", () => createProject("blank"))));
     return;
   }
   const cards = el("div", { class: "cards" });
-  DB.projects.slice().sort((a, b) => b.updated - a.updated).forEach(p => {
-    const pr = progress(p), ring = makeRing(56); ring.set(pr.pct);
-    cards.append(el("article", { class: "card pcard fade" },
-      el("div", { class: "top-row" }, ring.node, el("div", null,
-        el("h3", { text: p.titulo || "Proyecto sin título" }),
-        el("div", { class: "meta", text: pr.done + " de " + pr.total + " propuestas realizadas" }))),
-      el("div", { class: "tags" }, [p.sala, p.anio, p.duracion].filter(Boolean).map(t => el("span", { class: "tag", text: t }))),
-      el("div", { class: "meta", text: "Editado el " + fmtDate(p.updated) }),
-      el("div", { class: "acts-row" },
-        B("Abrir", "open", "primary sm", () => { mode = innerWidth < 760 ? "sala" : "edit"; go(p.id); }),
-        B("Duplicar", "copy", "sm", () => duplicate(p)),
-        B("Eliminar", "trash", "sm ghost", () => remove(p)))));
-  });
+  function drawCards() {
+    cards.replaceChildren();
+    const q = homeQ.trim().toLowerCase();
+    const list = DB.projects.filter(p => !q || (p.titulo + " " + p.sala + " " + p.anio).toLowerCase().includes(q)).sort((a, b) => b.updated - a.updated);
+    if (!list.length) cards.append(el("div", { class: "empty", text: "No hay proyectos que coincidan con la búsqueda." }));
+    list.forEach(p => {
+      const pr = progress(p), ring = makeRing(56); ring.set(pr.pct);
+      cards.append(el("article", { class: "card pcard fade" },
+        el("div", { class: "top-row" }, ring.node, el("div", null,
+          el("h3", { text: p.titulo || "Proyecto sin título" }),
+          el("div", { class: "meta", text: pr.done + " de " + pr.total + " propuestas realizadas" }))),
+        el("div", { class: "tags" }, [p.sala, p.anio, p.duracion].filter(Boolean).map(t => el("span", { class: "tag", text: t }))),
+        el("div", { class: "meta", text: "Editado el " + fmtDate(p.updated) }),
+        el("div", { class: "acts-row" },
+          B("Abrir", "open", "primary sm", () => { mode = innerWidth < 760 ? "sala" : "edit"; go(p.id); }),
+          B("Duplicar", "copy", "sm", () => duplicate(p)),
+          B("Eliminar", "trash", "sm ghost", () => remove(p)))));
+    });
+  }
+  if (n >= 4) {
+    const q = el("input", { type: "search", placeholder: "Buscar un proyecto…", "aria-label": "Buscar un proyecto", class: "homesearch" }); q.value = homeQ;
+    q.addEventListener("input", () => { homeQ = q.value; drawCards(); });
+    app.append(q);
+  }
+  drawCards();
   app.append(cards);
 }
-function newProject() { const p = emptyProject(); DB.projects.push(p); saveNow(); mode = "edit"; go(p.id); }
+function createProject(kind) {
+  const p = kind === "starter" ? starterProject() : emptyProject();
+  DB.projects.push(p); saveNow(); mode = "edit"; go(p.id);
+}
+function modalNuevo() {
+  const opt = (icon, t, d, fn) => el("button", { type: "button", class: "dl-opt", onclick: () => { closeModal(); fn(); } }, ic(icon), el("span", {}, el("b", { text: t }), el("small", { text: d })));
+  const recents = DB.projects.slice().sort((a, b) => b.updated - a.updated).slice(0, 4);
+  openModal(el("div", { class: "modal wide", role: "dialog", "aria-modal": "true", "aria-label": "Nuevo proyecto" },
+    el("h3", { text: "Nuevo proyecto" }),
+    el("p", { class: "muted", text: "Empezá de cero, con una estructura armada, o a partir de uno que ya hiciste." }),
+    el("div", { class: "dl-list" },
+      opt("plus", "En blanco", "Con el encabezado completado con tus datos de siempre.", () => createProject("blank")),
+      opt("doc", "Importar desde un Word (.docx)", "Subí una planificación que ya hiciste y la convierto en proyecto para seguir editándola acá.", pickWord),
+      opt("list", "Mini proyecto con estructura", "5 propuestas con títulos de ejemplo, cierre, propósitos y evaluación para completar.", () => createProject("starter")),
+      recents.map(r => opt("copy", "Partir de: «" + (r.titulo || "Proyecto sin título") + "»", "Copia todo y deja las propuestas como pendientes.", () => duplicate(r)))),
+    el("div", { class: "row" }, B("Cancelar", null, "", closeModal))));
+}
 function duplicate(p) {
   const c = JSON.parse(JSON.stringify(p));
   c.id = uid(); c.titulo = (p.titulo || "Proyecto") + " (copia)"; c.updated = Date.now();
@@ -521,7 +678,7 @@ function renderProject() {
       B("Eliminar", "trash", "sm ghost", () => remove(p)))));
   if (mode === "sala") app.append(salaView(p));
   else {
-    const toc = el("nav", { class: "toc", "aria-label": "Secciones" }, [["sec-enc", "Encabezado"], ["sec-fund", "Fundamentación"], ["sec-prop", "Propósitos"], ["sec-acts", "Propuestas"], ["sec-cierre", "Cierre"], ["sec-ia", "Ayuda con IA"]].map(([id, l]) =>
+    const toc = el("nav", { class: "toc", "aria-label": "Secciones" }, [["sec-enc", "Encabezado"], ["sec-fund", "Fundamentación"], ["sec-prop", "Propósitos"], ["sec-cont", "Contenidos"], ["sec-acts", "Propuestas"], ["sec-cierre", "Cierre"], ["sec-eval", "Evaluación"], ["sec-bib", "Bibliografía"], ["sec-img", "Imágenes y diseño"], ["sec-ia", "Ayuda con IA"]].map(([id, l]) =>
       el("a", { href: "#" + id, text: l, onclick: e => { e.preventDefault(); const t = document.getElementById(id); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); } })));
     app.append(el("div", { class: "pgrid fade" }, toc, editForm(p)));
   }
@@ -561,7 +718,12 @@ function editForm(p) {
     field(p, "titulo", "Título del proyecto o unidad", { ph: "Ej: Nuestro bosque y sus tesoros", full: true }),
     field(p, "duracion", "Duración", { ph: "Ej: 1 mes" }),
     field(p, "periodo", "Fecha de inicio / período", { ph: "Ej: fines de noviembre y diciembre" }))));
-  wrap.append(fundSection(p), propSection(p), actsSection(p), cierreSection(p), aiSection(p));
+  wrap.append(fundSection(p), propSection(p),
+    listSection(p, { key: "contenidos", title: "Contenidos", id: "sec-cont", one: "contenido", etiqueta: "los contenidos", ph: "Escribí un contenido o eje a trabajar…" }),
+    actsSection(p), cierreSection(p),
+    textSection(p, { key: "evaluacion", title: "Evaluación", id: "sec-eval", etiqueta: "la evaluación", ai: true, ph: "Qué vas a observar para saber cómo fue el recorrido: indicadores, gestos, expresiones, participación…" }),
+    textSection(p, { key: "bibliografia", title: "Bibliografía y recursos", id: "sec-bib", etiqueta: "la bibliografía", ai: false, ph: "Diseño Curricular, libros, canciones, enlaces, material de consulta…" }),
+    imgSection(p), aiSection(p));
   return wrap;
 }
 
@@ -660,10 +822,23 @@ function actCard(p, a, o) {
   }
   drawM();
   const stringify = () => (a.titulo ? "Título: " + a.titulo + "\n" : "") + "Descripción: " + a.descripcion + "\nMateriales: " + a.materiales.map(m => m.t.trim()).filter(Boolean).join("; ");
+  const fe = el("input", { type: "text", placeholder: "Ej: lunes 3/11 o semana 2" }); fe.value = a.fecha;
+  fe.addEventListener("input", () => { a.fecha = fe.value; touch(p); });
+  const g = gallery(p, a, true);
+  const fi = el("input", { type: "file", accept: "image/*", multiple: true, hidden: true, "aria-label": "Elegir fotos" });
+  fi.addEventListener("change", async () => { const fs = Array.from(fi.files); fi.value = ""; await addPhotos(p, a, fs, g.draw); });
+  const rg = el("textarea", { class: "auto", rows: "3", placeholder: "Cómo salió, qué les llamó la atención, qué cambiarías… (sin nombres de chicos)" });
+  rg.value = a.registro; rg.addEventListener("input", () => { a.registro = rg.value; autosize(rg); touch(p); });
+  const reg = el("details", { class: "reg", open: a.registro.trim() ? true : null }, el("summary", { text: "Registro y observaciones (para después de hacerla)" }), rg);
+  reg.addEventListener("toggle", () => autosize(rg));
   card.append(
     el("div", { class: "ahead" }, el("div", { class: "lead" }, el("span", { class: "badge", text: o.isCierre ? "★" : String(o.index + 1) }), el("span", { text: o.isCierre ? "Actividad de cierre / salida" : "Propuesta" })), tools),
-    el("label", { class: "fld" }, el("span", { text: "Título" }), t),
+    el("div", { class: "grid2 tf" },
+      el("label", { class: "fld" }, el("span", { text: "Título" }), t),
+      el("label", { class: "fld" }, el("span", { text: "Cuándo (opcional)" }), fe)),
     el("label", { class: "fld" }, el("span", { text: "Descripción / desarrollo" }), d),
+    el("h4", { text: "Fotos o imágenes de la propuesta" }), g.box, fi,
+    el("div", { class: "btnrow", style: "margin:4px 0 8px" }, B("Agregar fotos", "image", "sm", () => fi.click()), B("Crear imagen con IA", "spark", "sm soft", () => modalImagen(p, a))),
     el("h4", { text: "Materiales (tildá lo que ya conseguiste)" }), mlist,
     el("div", { class: "btnrow", style: "margin-top:4px" },
       B("Agregar material", "plus", "sm", () => { a.materiales.push(newMat()); touch(p); drawM(a.materiales.length - 1); }),
@@ -672,7 +847,13 @@ function actCard(p, a, o) {
         apply: txt => {
           const r = parseActs(txt)[0]; if (!r) return false;
           a.titulo = r.titulo; a.descripcion = r.descripcion; a.materiales = r.materiales; touch(p); return true;
-        } }))));
+        } })),
+      B("Guardar en mi banco", "bookmark", "sm ghost", () => {
+        if (!a.titulo.trim() && !a.descripcion.trim()) { say("Primero escribí algo en la propuesta."); return; }
+        DB.banco.push({ id: uid(), titulo: a.titulo, descripcion: a.descripcion, materiales: a.materiales.map(m => m.t.trim()).filter(Boolean) });
+        save(); say("Guardada en tu banco de actividades.");
+      })),
+    reg);
   return card;
 }
 function actsSection(p) {
@@ -684,11 +865,176 @@ function actsSection(p) {
     autosizeAll();
   }
   draw();
-  return section("Propuestas / actividades", "sec-acts", null, list, B("Agregar propuesta", "plus", "primary", () => {
-    const a = newAct(); p.actividades.push(a); touch(p); draw('[data-act="' + a.id + '"] .t-title');
-  }));
+  return section("Propuestas / actividades", "sec-acts", B("Materiales del proyecto", "list", "sm soft", () => modalMateriales(p)), list,
+    el("div", { class: "btnrow" },
+      B("Agregar propuesta", "plus", "primary", () => { const a = newAct(); p.actividades.push(a); touch(p); draw('[data-act="' + a.id + '"] .t-title'); }),
+      B("Agregar desde mi banco", "bookmark", "", () => modalBanco(p))));
 }
 function cierreSection(p) { return section("Actividad de cierre / salida", "sec-cierre", null, actCard(p, p.cierre, { isCierre: true })); }
+
+function listSection(p, o) {
+  const list = el("div");
+  function draw(focus) {
+    list.replaceChildren();
+    p[o.key].forEach((txt, i) => {
+      const inp = el("input", { type: "text", placeholder: o.ph, "aria-label": o.one + " " + (i + 1) });
+      inp.value = txt;
+      inp.addEventListener("input", () => { p[o.key][i] = inp.value; touch(p); });
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); p[o.key].splice(i + 1, 0, ""); touch(p); draw(i + 1); } });
+      list.append(el("div", { class: "row-item" }, inp,
+        B("", "trash", "icon-only ghost", () => { p[o.key].splice(i, 1); if (!p[o.key].length) p[o.key].push(""); touch(p); draw(Math.max(0, i - 1)); }, { title: "Quitar", "aria-label": "Quitar " + o.one + " " + (i + 1) })));
+    });
+    if (focus != null) { const ins = list.querySelectorAll("input"); if (ins[focus]) ins[focus].focus(); }
+  }
+  draw();
+  const abtn = B("Modificar con IA", "spark", "sm soft", () => modalIA(p, {
+    tipo: "propositos", etiqueta: o.etiqueta, texto: p[o.key].filter(x => x.trim()).map(x => "- " + x.trim()).join("\n"), aplicarLabel: "Reemplazar " + o.etiqueta,
+    apply: txt => { const items = linesOf(txt); if (!items.length) return false; p[o.key] = items; touch(p); return true; } }));
+  return section(o.title, o.id, abtn, list, B("Agregar " + o.one, "plus", "sm", () => { p[o.key].push(""); touch(p); draw(p[o.key].length - 1); }));
+}
+function textSection(p, o) {
+  const ta = el("textarea", { class: "auto", rows: "4", placeholder: o.ph, "aria-label": o.title });
+  ta.value = p[o.key];
+  ta.addEventListener("input", () => { p[o.key] = ta.value; autosize(ta); touch(p); });
+  const abtn = o.ai ? B("Modificar con IA", "spark", "sm soft", () => modalIA(p, {
+    tipo: "texto", etiqueta: o.etiqueta, texto: p[o.key], aplicarLabel: "Reemplazar " + o.etiqueta,
+    apply: txt => { p[o.key] = cleanTxt(txt); touch(p); return true; } })) : null;
+  return section(o.title, o.id, abtn, ta);
+}
+
+/* ---- Crear imágenes con IA y diseño ---- */
+const IMG_KINDS = [
+  ["Ilustración", "una ilustración clara y amigable para usar en la sala"],
+  ["Lámina para plastificar", "una lámina grande con un solo elemento bien visible, centrado y con fondo liso, pensada para imprimir y plastificar"],
+  ["Foto realista", "una fotografía realista, bien iluminada y nítida"],
+  ["Cartel o afiche", "un cartel decorativo para la sala"],
+  ["Logo o ícono", "un logo simple, reconocible y fácil de reproducir"],
+  ["Fondo o decoración", "un fondo decorativo para un mural o para la ambientación de la sala"]
+];
+const IMG_STYLES = [["Dibujo tierno", "dibujo infantil tierno, trazos suaves y formas redondeadas"], ["Acuarela", "acuarela suave con colores delicados"], ["Colores pastel", "paleta de colores pastel, estilo simple"], ["Realista", ""], ["Vectorial simple", "estilo vectorial plano, formas simples y colores lisos"]];
+const IMG_RATIOS = [["Cuadrada", "cuadrada (1:1)"], ["Horizontal", "horizontal (16:9)"], ["Vertical", "vertical (3:4)"]];
+function modalImagen(p, a0, kind0) {
+  let kind = kind0 || 0, style = 0, ratio = 0, text = a0 ? a0.titulo.trim() : "";
+  const targets = p.actividades.map((a, i) => [a, (i + 1) + ". " + (a.titulo || "Propuesta sin título")]).concat([[p.cierre, "★ " + (p.cierre.titulo || "Actividad de cierre")]]);
+  const prompt = () => "Creá " + IMG_KINDS[kind][1] + ".\nTema: " + (text.trim() || "(describí el tema)") + "\n" + (IMG_STYLES[style][1] ? "Estilo: " + IMG_STYLES[style][1] + "\n" : "") +
+    "Formato: " + IMG_RATIOS[ratio][1] + ".\nCondiciones: sin texto ni letras dentro de la imagen, sin personas reales ni rostros de niños, fondo limpio, colores cálidos, apropiada para niños pequeños de Nivel Inicial." + (p.sala ? " Es para " + p.sala + "." : "");
+  const out = el("textarea", { rows: "6", readonly: true, class: "mono", "aria-label": "Pedido para crear la imagen" });
+  const refresh = () => { out.value = prompt(); };
+  const chipRow = (label, list, get, set) => {
+    const row = el("div", { class: "chips", role: "group", "aria-label": label });
+    const d = () => row.replaceChildren(...list.map(([l], i) => el("button", { class: "chip", type: "button", text: l, "aria-pressed": String(get() === i), onclick: () => { set(i); d(); refresh(); } })));
+    d(); return el("div", null, el("h4", { text: label, style: "margin:12px 0 6px" }), row);
+  };
+  const topic = el("input", { type: "text", placeholder: "Ej: un pájaro carpintero en un tronco de coihue", "aria-label": "Tema de la imagen" }); topic.value = text;
+  topic.addEventListener("input", () => { text = topic.value; refresh(); });
+  const sel = el("select", { "aria-label": "Propuesta donde guardar la imagen" });
+  targets.forEach(([a, l], i) => sel.append(el("option", { value: String(i), text: l.length > 60 ? l.slice(0, 60) + "…" : l })));
+  if (a0) sel.value = String(targets.findIndex(t => t[0] === a0));
+  const up = el("input", { type: "file", accept: "image/*", multiple: true, hidden: true });
+  up.addEventListener("change", async () => {
+    const fs = Array.from(up.files); up.value = ""; const t = targets[Number(sel.value)];
+    if (!t || !fs.length) return;
+    await addPhotos(p, t[0], fs, () => {}); closeModal(); renderProject();
+  });
+  refresh();
+  openModal(el("div", { class: "modal wide", role: "dialog", "aria-modal": "true", "aria-label": "Crear una imagen con IA" },
+    el("h3", { text: "🎨 Crear una imagen con IA" }),
+    el("p", { class: "muted", text: "Elegí qué necesitás, copiamos el pedido y abrís la IA sin tener que escribirlo. Después guardás la imagen y la subís acá." }),
+    chipRow("¿Qué querés crear?", IMG_KINDS, () => kind, i => { kind = i; }),
+    el("label", { class: "fld", style: "margin-top:12px" }, el("span", { text: "¿Sobre qué tema?" }), topic),
+    chipRow("Estilo", IMG_STYLES, () => style, i => { style = i; }),
+    chipRow("Forma", IMG_RATIOS, () => ratio, i => { ratio = i; }),
+    el("details", { style: "margin-top:12px" }, el("summary", { class: "small", text: "Ver el pedido completo" }), out),
+    el("h4", { text: "1. Abrí una IA que cree imágenes", style: "margin:16px 0 6px" }),
+    el("div", { class: "btnrow", style: "margin-top:0" },
+      B("ChatGPT", "link", "primary", () => openAI("chatgpt", out.value)),
+      B("Gemini", "link", "soft", () => geminiOpen(out.value)),
+      B("Copiar pedido", "copy", "ghost", () => copyText(out.value))),
+    el("p", { class: "small", text: "ChatGPT y Gemini crean imágenes. Claude no crea fotos ni dibujos de este tipo, así que no lo ofrecemos acá. Según tu plan, la IA puede limitar cuántas imágenes por día." }),
+    el("h4", { text: "2. ¿Mejor con Canva?", style: "margin:14px 0 6px" }),
+    el("div", { class: "btnrow", style: "margin-top:0" },
+      B("Abrir Canva", "link", "", () => window.open("https://www.canva.com/create/", "_blank", "noopener")),
+      B("Hacer un logo en Canva", "link", "", () => window.open("https://www.canva.com/create/logos/", "_blank", "noopener"))),
+    el("p", { class: "small", text: "Canva sirve para carteles, láminas y logos con tus propias fotos y textos. Descargá el resultado como imagen (PNG o JPG)." }),
+    el("h4", { text: "3. Subí la imagen a tu planificación", style: "margin:14px 0 6px" }),
+    el("div", { class: "row" }, el("label", { class: "fld", style: "flex:1;min-width:200px" }, el("span", { text: "Guardarla en la propuesta" }), sel),
+      B("Elegir imagen", "image", "primary", () => up.click())), up,
+    el("div", { class: "row", style: "margin-top:14px" }, B("Cerrar", null, "", closeModal))));
+}
+function imgSection(p) {
+  return section("Imágenes, carteles y diseño", "sec-img", null,
+    el("p", { class: "small", style: "margin:0 0 10px", text: "Creá las imágenes que necesites sin salir de acá: elegís qué querés, se abre la IA con el pedido escrito y después subís el resultado a la propuesta." }),
+    el("div", { class: "btnrow", style: "margin-top:0" },
+      B("Crear imagen con IA", "spark", "primary", () => modalImagen(p, null)),
+      B("Crear un logo con IA", "spark", "soft", () => modalImagen(p, null, 4)),
+      B("Abrir Canva", "link", "", () => window.open("https://www.canva.com/create/", "_blank", "noopener"))));
+}
+
+/* ---- Banco de actividades ---- */
+function modalBanco(p) {
+  let q = "";
+  const list = el("div", { class: "dl-list" });
+  function draw() {
+    list.replaceChildren();
+    const items = DB.banco.filter(b => (b.titulo + " " + b.descripcion).toLowerCase().includes(q.toLowerCase()));
+    if (!items.length) list.append(el("p", { class: "muted", text: DB.banco.length ? "No hay resultados." : "Todavía no guardaste actividades. En cada propuesta tocá «Guardar en mi banco» y van a aparecer acá, listas para usar en otros proyectos." }));
+    items.forEach(b => {
+      const desc = b.descripcion || "";
+      list.append(el("div", { class: "bank" }, el("b", { text: b.titulo || "Sin título" }),
+        el("small", { text: desc.slice(0, 160) + (desc.length > 160 ? "…" : "") }),
+        el("div", { class: "row", style: "margin-top:6px" },
+          p ? B("Agregar a este proyecto", "plus", "sm primary", () => {
+            const a = newAct(); a.titulo = b.titulo; a.descripcion = b.descripcion; a.materiales = b.materiales.map(newMat);
+            p.actividades.push(a); touch(p); closeModal(); renderProject(); say("Propuesta agregada al proyecto.");
+          }) : null,
+          B("Quitar del banco", "trash", "sm ghost", () => { DB.banco = DB.banco.filter(x => x.id !== b.id); save(); draw(); }))));
+    });
+  }
+  const s = el("input", { type: "search", placeholder: "Buscar en mi banco…", "aria-label": "Buscar en mi banco" });
+  s.addEventListener("input", () => { q = s.value; draw(); });
+  draw();
+  openModal(el("div", { class: "modal wide", role: "dialog", "aria-modal": "true", "aria-label": "Mi banco de actividades" },
+    el("h3", { text: "Mi banco de actividades" }),
+    el("p", { class: "muted", text: p ? "Tus mejores propuestas, para reutilizar en cualquier proyecto." : "Tus propuestas guardadas. Para usarlas, abrí un proyecto y tocá «Agregar desde mi banco»." }),
+    DB.banco.length > 4 ? s : null, list,
+    el("div", { class: "row" }, B("Cerrar", null, "", closeModal))));
+}
+
+/* ---- Materiales de todo el proyecto ---- */
+function allMats(p) {
+  const map = new Map();
+  p.actividades.concat([p.cierre]).forEach(a => a.materiales.forEach(m => {
+    const t = m.t.trim(); if (!t) return;
+    const k = t.toLowerCase(), e = map.get(k) || { t, ok: true, n: 0 };
+    e.ok = e.ok && m.ok; e.n++; map.set(k, e);
+  }));
+  return Array.from(map.values());
+}
+function setMatEverywhere(p, key, ok) { p.actividades.concat([p.cierre]).forEach(a => a.materiales.forEach(m => { if (m.t.trim().toLowerCase() === key) m.ok = ok; })); touch(p); }
+function modalMateriales(p) {
+  const list = el("div"), sum = el("p", { class: "muted" });
+  function draw() {
+    list.replaceChildren();
+    const ms = allMats(p).sort((a, b) => Number(a.ok) - Number(b.ok) || a.t.localeCompare(b.t));
+    const falta = ms.filter(m => !m.ok).length;
+    sum.textContent = ms.length ? ms.length + " materiales en total · " + (falta ? "faltan " + falta : "¡ya tenés todo!") : "Todavía no cargaste materiales en las propuestas.";
+    ms.forEach(m => {
+      const cb = el("input", { type: "checkbox" }); cb.checked = m.ok;
+      cb.addEventListener("change", () => { setMatEverywhere(p, m.t.toLowerCase(), cb.checked); draw(); });
+      list.append(el("label", { class: "chk" + (m.ok ? " ticked" : "") }, cb, el("span", { text: m.t + (m.n > 1 ? "  (en " + m.n + " propuestas)" : "") })));
+    });
+  }
+  draw();
+  openModal(el("div", { class: "modal wide", role: "dialog", "aria-modal": "true", "aria-label": "Materiales del proyecto" },
+    el("h3", { text: "Materiales del proyecto" }), sum, list,
+    el("div", { class: "row" },
+      B("Copiar lo que falta", "copy", "primary", () => {
+        const f = allMats(p).filter(m => !m.ok).map(m => "- " + m.t);
+        if (!f.length) { say("No falta ningún material."); return; }
+        copyText("Materiales que faltan para «" + (p.titulo || "el proyecto") + "»:\n" + f.join("\n"));
+      }),
+      B("Cerrar", null, "", () => { closeModal(); renderProject(); }))));
+}
 
 /* ---- IA: abrir ChatGPT o Claude con el pedido ya escrito ---- */
 const cleanTxt = s => S(s).replace(/\*+/g, "").trim();
@@ -704,17 +1050,24 @@ function openAI(site, prompt) {
   window.open(u || (site === "chatgpt" ? "https://chatgpt.com/" : "https://claude.ai/new"), "_blank", "noopener");
   say(u ? "Se abre con el pedido escrito. Si no aparece, pegalo: ya está copiado." : "El pedido es largo: ya está copiado. Pegalo con Ctrl+V (o mantené apretado en el celular).");
 }
+function geminiOpen(prompt) {
+  copyText(prompt, null, true);
+  window.open("https://gemini.google.com/app", "_blank", "noopener");
+  say("Se abrió Gemini. Pegá el pedido con Ctrl+V (ya está copiado).");
+}
 function aiRow(getPrompt) {
   return el("div", { class: "btnrow" },
     B("Abrir en ChatGPT", "link", "primary", () => openAI("chatgpt", getPrompt())),
     B("Abrir en Claude", "link", "soft", () => openAI("claude", getPrompt())),
+    B("Abrir en Gemini", "link", "soft", () => geminiOpen(getPrompt())),
     B("Copiar pedido", "copy", "ghost", () => copyText(getPrompt())));
 }
 function ctx(p) {
   const props = p.propositos.filter(x => x.trim()).map(x => "- " + x.trim()).join("\n") || "(todavía sin propósitos)";
   const acts = p.actividades.filter(a => a.titulo.trim()).map(a => "- " + a.titulo.trim()).join("\n") || "(ninguna todavía)";
+  const cont = p.contenidos.filter(x => x.trim()).map(x => "- " + x.trim()).join("\n");
   return "Soy docente de Nivel Inicial en Río Negro, Argentina.\nSala: " + (p.sala || "(sin indicar)") + "\nProyecto: «" + (p.titulo || "(sin título)") + "»\nDuración: " + (p.duracion || "(sin indicar)") +
-    "\nPropósitos del proyecto:\n" + props + "\nPropuestas que ya tengo:\n" + acts;
+    "\nPropósitos del proyecto:\n" + props + (cont ? "\nContenidos:\n" + cont : "") + "\nPropuestas que ya tengo:\n" + acts;
 }
 const BASE = "\nNo incluyas nombres ni datos de niños o niñas. No uses negritas ni asteriscos. Usá un lenguaje claro y cálido, en plural docente (por ejemplo: «Ofreceremos…», «Invitaremos…»).";
 const CHIPS = [
@@ -727,7 +1080,7 @@ const CHIPS = [
 ];
 function promptModificar(p, o, instr) {
   const fmt = o.tipo === "actividad" ? "\n\nRespondé SOLO en este formato exacto:\nTítulo: …\nDescripción: …\nMateriales: material 1; material 2; material 3"
-    : o.tipo === "propositos" ? "\n\nRespondé solo con la lista, un propósito por línea, sin numeración ni introducción." : "\n\nRespondé solo con el texto resultante, sin introducción.";
+    : o.tipo === "propositos" ? "\n\nRespondé solo con la lista, un ítem por línea, sin numeración ni introducción." : "\n\nRespondé solo con el texto resultante, sin introducción.";
   const vacio = !o.texto.trim();
   return ctx(p) + "\n\n" + (vacio ? "Todavía no escribí " + o.etiqueta + "." : "Este es " + o.etiqueta + " de mi planificación:\n\n" + o.texto) +
     "\n\nPedido: " + (vacio ? "Escribilo desde cero a partir del contexto del proyecto." + (instr.custom ? " " + instr.text : "") : instr.text) + BASE + fmt;
@@ -784,7 +1137,7 @@ function parseActs(text) {
     const m = b.match(/T[ií]tulo\s*:?\*{0,2}\s*(.+?)\s*\n[\s*#]*Descripci[oó]n\s*:?\*{0,2}\s*([\s\S]*?)\n[\s*#]*Materiales\s*:?\*{0,2}\s*([\s\S]*)$/i);
     if (!m) continue;
     const mats = m[3].split(/;|\n|•/).map(s => cleanTxt(s).replace(/^[\s\-–\d.)]+/, "").trim()).filter(Boolean);
-    out.push({ id: uid(), titulo: cleanTxt(m[1]), descripcion: cleanTxt(m[2]), materiales: mats.map(t => newMat(t)), estado: "pendiente" });
+    out.push({ id: uid(), titulo: cleanTxt(m[1]), descripcion: cleanTxt(m[2]), materiales: mats.map(t => newMat(t)), estado: "pendiente", fecha: "", registro: "", imgs: [] });
   }
   return out;
 }
@@ -845,7 +1198,7 @@ function salaView(p) {
     const t = cards.find(c => !c.classList.contains("done")); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); else say("¡Todas las propuestas están realizadas!");
   });
   wrap.append(el("div", { class: "card shead" }, ring.node, el("div", null, el("h2", { text: p.titulo || "Proyecto sin título" }),
-    el("p", { text: [p.sala, p.duracion].filter(Boolean).join(" · ") }), cnt, nextBtn)));
+    el("p", { text: [p.sala, p.duracion].filter(Boolean).join(" · ") }), cnt, nextBtn, B("Materiales del proyecto", "list", "sm ghost", () => modalMateriales(p)))));
   if (p.fundamentacion.trim()) wrap.append(el("details", { class: "card sdet" }, el("summary", { text: "Fundamentación" }), el("p", { text: p.fundamentacion })));
   const props = p.propositos.filter(x => x.trim());
   if (props.length) wrap.append(el("details", { class: "card sdet" }, el("summary", { text: "Propósitos" }), el("ul", null, props.map(x => el("li", { text: x })))));
@@ -859,7 +1212,9 @@ function salaView(p) {
     go.addEventListener("click", () => { a.estado = a.estado === "realizada" ? "pendiente" : "realizada"; setGo(); touch(p); refresh(); });
     setGo();
     c.append(el("div", { class: "st" }, el("span", { class: "badge", text: num }), el("h3", { text: a.titulo || "Sin título" })));
+    if (a.fecha.trim()) c.append(el("p", { class: "when" }, ic("calendar"), el("span", { text: a.fecha })));
     if (a.descripcion.trim()) c.append(el("p", { class: "desc", text: a.descripcion }));
+    if (a.imgs.length) c.append(gallery(p, a, false).box);
     const mats = a.materiales.filter(m => m.t.trim());
     if (mats.length) {
       const head = el("h4"), upd = () => { head.textContent = "Materiales · " + mats.filter(m => m.ok).length + " de " + mats.length + " listos"; };
@@ -871,6 +1226,9 @@ function salaView(p) {
         c.append(row);
       });
     }
+    const rg = el("textarea", { class: "auto", rows: "2", placeholder: "Cómo salió (opcional)…", "aria-label": "Cómo salió" });
+    rg.value = a.registro; rg.addEventListener("input", () => { a.registro = rg.value; autosize(rg); touch(p); });
+    c.append(el("label", { class: "fld", style: "margin-top:12px" }, el("span", { text: "Registro" }), rg));
     c.append(go); cards.push(c); return c;
   };
   p.actividades.forEach((a, i) => wrap.append(card(a, String(i + 1))));
@@ -880,22 +1238,28 @@ function salaView(p) {
 }
 
 /* ---------- Imprimir y Word ---------- */
+const EXPORT = { registro: false, noimg: false };
 const para = s => esc(s).split(/\n{2,}/).filter(x => x.trim()).map(x => "<p>" + x.replace(/\n/g, "<br>") + "</p>").join("");
+const imgsHTML = a => { const l = EXPORT.noimg ? [] : a.imgs.map(id => IMG.get(id)).filter(Boolean); return l.length ? '<div class="imgs">' + l.map(m => '<img src="' + m.data + '" alt="">').join("") + "</div>" : ""; };
 function actDoc(a) {
   const mats = a.materiales.map(m => m.t.trim()).filter(Boolean);
-  return '<div class="act"><h3>' + esc(a.titulo || "Sin título") + "</h3>" + para(a.descripcion) +
-    (mats.length ? "<p><b>Materiales:</b> " + esc(mats.join(", ")) + ".</p>" : "") + "</div>";
+  return '<div class="act"><h3>' + esc(a.titulo || "Sin título") + (a.fecha.trim() ? ' <span class="when">(' + esc(a.fecha.trim()) + ")</span>" : "") + "</h3>" + para(a.descripcion) +
+    (mats.length ? "<p><b>Materiales:</b> " + esc(mats.join(", ")) + ".</p>" : "") + imgsHTML(a) +
+    (EXPORT.registro && a.registro.trim() ? "<p><b>Observaciones:</b> " + esc(a.registro.trim()).replace(/\n/g, "<br>") + "</p>" : "") + "</div>";
 }
 function docHTML(p) {
-  const props = p.propositos.map(x => x.trim()).filter(Boolean);
+  const props = p.propositos.map(x => x.trim()).filter(Boolean), conts = p.contenidos.map(x => x.trim()).filter(Boolean);
   const head = [p.escuela, p.anio].filter(Boolean).join(" - ");
   let h = '<div class="pdoc"><div class="enc">' + (head ? "<p><b>" + esc(head) + "</b></p>" : "") + (p.sala ? "<p>" + esc(p.sala) + "</p>" : "") +
     (p.docentes ? "<p>Docentes: " + esc(p.docentes) + "</p>" : "") + "</div><h1>" + esc(p.titulo || "Proyecto") + "</h1>" +
     '<p class="per">' + [p.duracion && "Duración: " + esc(p.duracion), p.periodo && "Período: " + esc(p.periodo)].filter(Boolean).join(" &nbsp;|&nbsp; ") + "</p>";
   if (p.fundamentacion.trim()) h += "<h2>Fundamentación</h2>" + para(p.fundamentacion);
   if (props.length) h += "<h2>Propósitos</h2><ul>" + props.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+  if (conts.length) h += "<h2>Contenidos</h2><ul>" + conts.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
   if (p.actividades.length) h += "<h2>Propuestas</h2>" + p.actividades.map(a => actDoc(a)).join("");
   if (p.cierre.titulo.trim() || p.cierre.descripcion.trim()) h += "<h2>Actividad de cierre</h2>" + actDoc(p.cierre);
+  if (p.evaluacion.trim()) h += "<h2>Evaluación</h2>" + para(p.evaluacion);
+  if (p.bibliografia.trim()) h += "<h2>Bibliografía y recursos</h2>" + para(p.bibliografia);
   return h + "</div>";
 }
 function slug(s) { return (S(s) || "planificacion").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "planificacion"; }
@@ -905,26 +1269,30 @@ function download(name, mime, content) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 function printProject(p) {
-  saveNow(); $("#printDoc").innerHTML = docHTML(p);
+  saveNow(); EXPORT.noimg = false; $("#printDoc").innerHTML = docHTML(p);
   const prev = document.title; document.title = slug(p.titulo);
-  setTimeout(() => { window.print(); document.title = prev; }, 50);
+  setTimeout(() => { window.print(); document.title = prev; }, 300);
 }
 /* Texto plano (WhatsApp, mail, bloc de notas) */
 function docText(p) {
-  const props = p.propositos.map(x => x.trim()).filter(Boolean);
+  const props = p.propositos.map(x => x.trim()).filter(Boolean), conts = p.contenidos.map(x => x.trim()).filter(Boolean);
   const L = [];
   const head = [p.escuela, p.anio].filter(Boolean).join(" - ");
   if (head) L.push(head); if (p.sala) L.push(p.sala); if (p.docentes) L.push("Docentes: " + p.docentes);
   L.push("", (p.titulo || "Proyecto").toUpperCase());
   const per = [p.duracion && "Duración: " + p.duracion, p.periodo && "Período: " + p.periodo].filter(Boolean).join(" | "); if (per) L.push(per);
   const act = (a, i) => {
-    L.push("", (i ? i + ". " : "") + (a.titulo || "Sin título")); if (a.descripcion.trim()) L.push(a.descripcion.trim());
+    L.push("", (i ? i + ". " : "") + (a.titulo || "Sin título") + (a.fecha.trim() ? " (" + a.fecha.trim() + ")" : "")); if (a.descripcion.trim()) L.push(a.descripcion.trim());
     const m = a.materiales.map(x => x.t.trim()).filter(Boolean); if (m.length) L.push("Materiales: " + m.join(", ") + ".");
+    if (EXPORT.registro && a.registro.trim()) L.push("Observaciones: " + a.registro.trim());
   };
   if (p.fundamentacion.trim()) L.push("", "FUNDAMENTACIÓN", p.fundamentacion.trim());
   if (props.length) { L.push("", "PROPÓSITOS"); props.forEach(x => L.push("- " + x)); }
+  if (conts.length) { L.push("", "CONTENIDOS"); conts.forEach(x => L.push("- " + x)); }
   if (p.actividades.length) { L.push("", "PROPUESTAS"); p.actividades.forEach((a, i) => act(a, i + 1)); }
   if (p.cierre.titulo.trim() || p.cierre.descripcion.trim()) { L.push("", "ACTIVIDAD DE CIERRE"); act(p.cierre, 0); }
+  if (p.evaluacion.trim()) L.push("", "EVALUACIÓN", p.evaluacion.trim());
+  if (p.bibliografia.trim()) L.push("", "BIBLIOGRAFÍA Y RECURSOS", p.bibliografia.trim());
   return L.join("\n") + "\n";
 }
 
@@ -935,7 +1303,7 @@ function zipStore(files) {
   const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
   const u16 = n => [n & 255, (n >> 8) & 255], u32 = n => [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255];
   for (const [name, text] of files) {
-    const nb = enc.encode(name), d = enc.encode(text), c = crc32(d);
+    const nb = enc.encode(name), d = typeof text === "string" ? enc.encode(text) : text, c = crc32(d);
     const lh = new Uint8Array([0x50, 0x4b, 3, 4, 20, 0, 0, 8, 0, 0, 0, 0, 0x21, 0, ...u32(c), ...u32(d.length), ...u32(d.length), ...u16(nb.length), 0, 0]);
     parts.push(lh, nb, d);
     cen.push(new Uint8Array([0x50, 0x4b, 1, 2, 20, 0, 20, 0, 0, 8, 0, 0, 0, 0, 0x21, 0, ...u32(c), ...u32(d.length), ...u32(d.length), ...u16(nb.length), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...u32(off)]), nb);
@@ -946,7 +1314,9 @@ function zipStore(files) {
   return new Blob([...parts, ...cen, end], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
 }
 const xe = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-function docxXML(p) {
+const b64bytes = d => { const bin = atob(d.split(",")[1] || ""), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+function docxBuild(p) {
+  const media = []; let n = 0;
   const run = (t, o = {}) => '<w:r><w:rPr>' + (o.b ? "<w:b/>" : "") + (o.i ? "<w:i/>" : "") + (o.sz ? '<w:sz w:val="' + o.sz + '"/>' : "") + '</w:rPr><w:t xml:space="preserve">' + xe(t) + "</w:t></w:r>";
   const P = (runs, o = {}) => "<w:p><w:pPr>" + (o.keep ? "<w:keepNext/>" : "") + (o.bd ? '<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="999999"/></w:pBdr>' : "") +
     '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after == null ? 120 : o.after) + '"/>' + (o.ind ? '<w:ind w:left="' + o.ind + '" w:hanging="260"/>' : "") +
@@ -954,12 +1324,25 @@ function docxXML(p) {
   const lines = t => String(t).split("\n").map((l, i) => (i ? "<w:r><w:br/></w:r>" : "") + run(l)).join("");
   const body = t => String(t).split(/\n{2,}/).filter(x => x.trim()).map(x => P(lines(x.trim()), { jc: "both" })).join("");
   const H = t => P(run(t.toUpperCase(), { b: 1, sz: 25 }), { keep: 1, bd: 1, before: 240, after: 120 });
-  const act = a => {
-    const m = a.materiales.map(x => x.t.trim()).filter(Boolean);
-    return P(run(a.titulo || "Sin título", { b: 1, sz: 24 }), { keep: 1, before: 160, after: 60 }) + body(a.descripcion) +
-      (m.length ? P(run("Materiales: ", { b: 1 }) + run(m.join(", ") + "."), { jc: "both" }) : "");
+  const pic = m => {
+    n++; media.push({ name: "image" + n + ".jpg", bytes: b64bytes(m.data) });
+    const maxE = 2700000; let cx = maxE, cy = Math.round(maxE * m.h / m.w); if (cy > maxE) { cy = maxE; cx = Math.round(maxE * m.w / m.h); }
+    const A = "http://schemas.openxmlformats.org/drawingml/2006/main";
+    return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="' + n + '" name="Foto ' + n + '"/>' +
+      '<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="' + A + '" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="' + A + '"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+      '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="' + n + '" name="image' + n + '.jpg"/><pic:cNvPicPr/></pic:nvPicPr>' +
+      '<pic:blipFill><a:blip r:embed="rIdImg' + n + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>' +
+      '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r><w:r><w:t xml:space="preserve">   </w:t></w:r>';
   };
-  const props = p.propositos.map(x => x.trim()).filter(Boolean), head = [p.escuela, p.anio].filter(Boolean).join(" - ");
+  const act = a => {
+    const m = a.materiales.map(x => x.t.trim()).filter(Boolean), im = a.imgs.map(id => IMG.get(id)).filter(Boolean);
+    return P(run(a.titulo || "Sin título", { b: 1, sz: 24 }) + (a.fecha.trim() ? run("  (" + a.fecha.trim() + ")", { i: 1 }) : ""), { keep: 1, before: 160, after: 60 }) + body(a.descripcion) +
+      (m.length ? P(run("Materiales: ", { b: 1 }) + run(m.join(", ") + "."), { jc: "both" }) : "") +
+      (im.length ? P(im.map(pic).join(""), { after: 120 }) : "") +
+      (EXPORT.registro && a.registro.trim() ? P(run("Observaciones: ", { b: 1 }) + run(a.registro.trim()), { jc: "both" }) : "");
+  };
+  const props = p.propositos.map(x => x.trim()).filter(Boolean), conts = p.contenidos.map(x => x.trim()).filter(Boolean), head = [p.escuela, p.anio].filter(Boolean).join(" - ");
+  const bullets = l => l.map(t => P(run("•  " + t), { ind: 360, jc: "left", after: 60 })).join("");
   let x = "";
   if (head) x += P(run(head, { b: 1 }), { jc: "center", after: 40 });
   if (p.sala) x += P(run(p.sala), { jc: "center", after: 40 });
@@ -968,20 +1351,26 @@ function docxXML(p) {
   const per = [p.duracion && "Duración: " + p.duracion, p.periodo && "Período: " + p.periodo].filter(Boolean).join("   |   ");
   if (per) x += P(run(per, { i: 1 }), { jc: "center", after: 200 });
   if (p.fundamentacion.trim()) x += H("Fundamentación") + body(p.fundamentacion);
-  if (props.length) x += H("Propósitos") + props.map(t => P(run("•  " + t), { ind: 360, jc: "left", after: 60 }).replace('w:hanging="260"', 'w:hanging="260"')).join("");
+  if (props.length) x += H("Propósitos") + bullets(props);
+  if (conts.length) x += H("Contenidos") + bullets(conts);
   if (p.actividades.length) x += H("Propuestas") + p.actividades.map(act).join("");
   if (p.cierre.titulo.trim() || p.cierre.descripcion.trim()) x += H("Actividad de cierre") + act(p.cierre);
-  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + x +
+  if (p.evaluacion.trim()) x += H("Evaluación") + body(p.evaluacion);
+  if (p.bibliografia.trim()) x += H("Bibliografía y recursos") + body(p.bibliografia);
+  const xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>' + x +
     '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  return { xml, media };
 }
 function docxBlob(p) {
-  const hdr = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const hdr = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', d = docxBuild(p);
+  const rels = d.media.map((m, i) => '<Relationship Id="rIdImg' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/' + m.name + '"/>').join("");
   return zipStore([
-    ["[Content_Types].xml", hdr + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+    ["[Content_Types].xml", hdr + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
     ["_rels/.rels", hdr + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
-    ["word/_rels/document.xml.rels", hdr + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ["word/_rels/document.xml.rels", hdr + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' + rels + '</Relationships>'],
     ["word/styles.xml", hdr + '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="24"/><w:lang w:val="es-AR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:line="300" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>'],
-    ["word/document.xml", docxXML(p)]
+    ["word/document.xml", d.xml],
+    ...d.media.map(m => ["word/media/" + m.name, m.bytes])
   ]);
 }
 function saveBlob(name, blob) {
@@ -991,21 +1380,26 @@ function saveBlob(name, blob) {
 function downloadDocx(p) { saveNow(); saveBlob(slug(p.titulo) + ".docx", docxBlob(p)); say("Listo: se descargó el Word (.docx). También lo abre Google Docs."); }
 function downloadTxt(p) { saveNow(); download(slug(p.titulo) + ".txt", "text/plain;charset=utf-8", "\ufeff" + docText(p)); say("Se descargó el archivo de texto (.txt)."); }
 function downloadDoc(p) {
-  saveNow();
+  saveNow(); EXPORT.noimg = true;
   const css = "body{font-family:'Times New Roman',serif;font-size:12pt;line-height:1.4} .enc{text-align:center} h1{font-size:17pt;text-align:center} .per{text-align:center} h2{font-size:13pt;text-transform:uppercase;border-bottom:1px solid #999} h3{font-size:12.5pt} p{text-align:justify;margin:0 0 6pt}";
   const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + esc(p.titulo) + "</title><style>" + css + "</style></head><body>" + docHTML(p) + "</body></html>";
+  EXPORT.noimg = false;
   download(slug(p.titulo) + ".doc", "application/msword", "\ufeff" + html);
-  say("Se descargó el Word antiguo (.doc).");
+  say("Se descargó el Word antiguo (.doc). Este formato no lleva fotos: usá el .docx.");
 }
 function modalDescargar(p) {
+  EXPORT.registro = false;
+  const rcb = el("input", { type: "checkbox", id: "expReg" });
+  rcb.addEventListener("change", () => { EXPORT.registro = rcb.checked; });
   const opt = (icon, t, d, fn) => el("button", { type: "button", class: "dl-opt", onclick: () => { closeModal(); fn(); } },
     ic(icon), el("span", {}, el("b", { text: t }), el("small", { text: d })));
   openModal(el("div", { class: "modal wide", role: "dialog", "aria-modal": "true", "aria-label": "Descargar" },
     el("h3", { text: "Descargar planificación" }),
-    el("p", { class: "muted", text: "Elegí el formato según lo que vayas a hacer con el archivo." }),
+    el("p", { class: "muted", text: "Elegí el formato según lo que vayas a hacer con el archivo. Las fotos van en el PDF y en el Word (.docx)." }),
+    el("label", { class: "dl-chk", for: "expReg" }, rcb, el("span", { text: "Incluir mis observaciones y registro de cada propuesta" })),
     el("div", { class: "dl-list" },
+      opt("doc", "Word (.docx) · el más usado", "Se abre en Word como tus otras planificaciones, con las fotos incluidas.", () => downloadDocx(p)),
       opt("print", "PDF para imprimir o enviar", "Se abre la ventana de impresión: elegí «Guardar como PDF».", () => printProject(p)),
-      opt("doc", "Word (.docx)", "Para editar en Word, Google Docs o LibreOffice.", () => downloadDocx(p)),
       opt("copy", "Copiar texto (WhatsApp o mail)", "Queda copiado para pegarlo donde quieras.", async () => { saveNow(); await copyText(docText(p)); }),
       opt("list", "Texto simple (.txt)", "Funciona en cualquier celular o computadora.", () => downloadTxt(p)),
       opt("doc", "Word antiguo (.doc)", "Solo si tu Word viejo no abre el .docx.", () => downloadDoc(p)),
@@ -1013,24 +1407,174 @@ function modalDescargar(p) {
     el("div", { class: "row" }, B("Cerrar", null, "", closeModal))));
 }
 
+/* ---------- Importar una planificación de Word (.docx) ---------- */
+async function unzipEntry(buf, wanted) {
+  const v = new DataView(buf), u8 = new Uint8Array(buf);
+  let e = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error("zip");
+  const n = v.getUint16(e + 10, true); let q = v.getUint32(e + 16, true);
+  for (let k = 0; k < n; k++) {
+    if (v.getUint32(q, true) !== 0x02014b50) break;
+    const method = v.getUint16(q + 10, true), csize = v.getUint32(q + 20, true), nl = v.getUint16(q + 28, true), xl = v.getUint16(q + 30, true), cl = v.getUint16(q + 32, true), off = v.getUint32(q + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(q + 46, q + 46 + nl));
+    if (name === wanted) {
+      const start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), data = u8.subarray(start, start + csize);
+      if (method === 0) return new TextDecoder().decode(data);
+      if (method === 8) {
+        if (typeof DecompressionStream === "undefined") throw new Error("nodeflate");
+        return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+      }
+      throw new Error("method");
+    }
+    q += 46 + nl + xl + cl;
+  }
+  throw new Error("nofile");
+}
+function docxParas(xml) {
+  const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  if (doc.getElementsByTagName("parsererror").length) throw new Error("xml");
+  const first = (tag, root) => root ? root.getElementsByTagNameNS(W, tag)[0] : null;
+  return Array.from(doc.getElementsByTagNameNS(W, "p")).map(pe => {
+    let text = "";
+    const walk = node => {
+      for (const c of node.childNodes) {
+        if (c.namespaceURI !== W) continue;
+        if (c.localName === "t") text += c.textContent; else if (c.localName === "tab") text += " "; else if (c.localName === "br") text += "\n";
+        else if (["r", "hyperlink", "smartTag", "ins"].includes(c.localName)) walk(c);
+      }
+    };
+    walk(pe);
+    const ppr = Array.from(pe.childNodes).find(c => c.localName === "pPr"), st = first("pStyle", ppr);
+    const runs = Array.from(pe.getElementsByTagNameNS(W, "r")).filter(r => (r.textContent || "").trim());
+    const isB = r => { const b = first("b", first("rPr", r)); if (!b) return false; const val = b.getAttributeNS(W, "val"); return val !== "0" && val !== "false"; };
+    return { text: text.replace(/\u00a0/g, " ").trim(), style: st ? st.getAttributeNS(W, "val") || "" : "", list: !!first("numPr", ppr), bold: runs.length > 0 && runs.every(isB) };
+  }).filter(x => x.text);
+}
+const nrm = t => S(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+const SECS = [["fund", /^(fundamentacion|justificacion|marco teorico)$/], ["prop", /^(propositos|objetivos)$/], ["cont", /^(contenidos|ejes)( .*)?$/],
+  ["acts", /^(propuestas|propuestas de actividades|actividades|secuencia didactica|secuencia|experiencias|desarrollo)$/], ["cierre", /^(actividad de cierre|cierre|actividad final|salida)$/],
+  ["eval", /^(evaluacion|indicadores de evaluacion)$/], ["bib", /^(bibliografia|bibliografia y recursos|recursos|referencias)$/]];
+const quotes = t => S(t).replace(/[“"]\s*/g, "«").replace(/\s*[”"]/g, "»").replace(/\s+/g, " ").trim();
+const isHead = x => /^(heading|t[ií]tulo|ttulo)\s*\d/i.test(x.style);
+function splitMats(t) {
+  const items = t.replace(/\.\s*$/, "").split(/\s*[;,]\s*/).filter(Boolean), last = items.pop();
+  if (last) items.push(...last.split(/\s+y\s+/).filter(Boolean));
+  return items.map(x => x.trim()).filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1));
+}
+function parseWordPlan(paras) {
+  const r = { escuela: "", anio: "", sala: "", docentes: "", titulo: "", duracion: "", periodo: "", fundamentacion: "", propositos: [], contenidos: [], actividades: [], cierre: null, evaluacion: "", bibliografia: "" };
+  const secs = { enc: [] }; let cur = "enc";
+  for (const x of paras) {
+    const k = x.text.length <= 40 ? SECS.find(([, re]) => re.test(nrm(x.text))) : null;
+    if (k) { cur = k[0]; secs[cur] = secs[cur] || []; continue; }
+    (secs[cur] = secs[cur] || []).push(x);
+  }
+  const rest = [];
+  for (const x of secs.enc) {
+    let m;
+    if ((m = x.text.match(/^(?:maestras?|docentes?|profesoras?)\s*:?\s*(.+)$/i))) r.docentes = m[1].trim();
+    else if ((m = x.text.match(/^duraci[oó]n\s*:\s*(.+)$/i))) r.duracion = m[1].trim();
+    else if ((m = x.text.match(/^(?:fecha de inicio|per[ií]odo|inicio)\s*:\s*(.+)$/i))) r.periodo = m[1].trim();
+    else if ((m = x.text.match(/^(?:mini\s*)?(?:proyecto|unidad did[aá]ctica|unidad|secuencia(?: did[aá]ctica)?)\s*:\s*(.+)$/i))) r.titulo = quotes(m[1]);
+    else if (/^sala\b/i.test(x.text)) r.sala = quotes(x.text);
+    else rest.push(x);
+  }
+  if (!r.titulo && rest.length) { const t = rest.find(x => x.bold || isHead(x)) || rest[rest.length - 1]; r.titulo = quotes(t.text); rest.splice(rest.indexOf(t), 1); }
+  const head = rest.find(x => /(escuela|jard[ií]n|instituci[oó]n|infantil)/i.test(x.text)) || rest[0];
+  if (head) { const m = head.text.match(/^(.*?)(?:\s*[-–—]\s*|\s+)((?:19|20)\d\d)\s*$/); if (m) { r.escuela = m[1].trim(); r.anio = m[2]; } else r.escuela = head.text; }
+  const join = a => (a || []).map(x => x.text).join("\n\n");
+  r.fundamentacion = join(secs.fund); r.evaluacion = join(secs.eval); r.bibliografia = join(secs.bib);
+  const items = a => (a || []).map(x => x.text.replace(/^[\s\-–•·\d.)]+/, "").trim()).filter(Boolean);
+  r.propositos = items(secs.prop); r.contenidos = items(secs.cont);
+  const mkAct = (title, lines) => {
+    const a = { titulo: title.replace(/^[\s.\-–•·\d)]+/, "").trim(), descripcion: [], materiales: [] };
+    lines.forEach(x => { const m = x.text.match(/^materiales?\s*:\s*(.*)$/i); if (m) a.materiales.push(...splitMats(m[1])); else a.descripcion.push(x.text); });
+    a.descripcion = a.descripcion.join("\n\n"); return a;
+  };
+  const group = list => {
+    const out = []; let g = null;
+    for (const x of list || []) {
+      const title = !/^materiales?\s*:/i.test(x.text) && x.text.length <= 110 && (isHead(x) || x.bold);
+      if (title) { g = { t: x.text, l: [] }; out.push(g); } else { if (!g) { g = { t: "", l: [] }; out.push(g); } g.l.push(x); }
+    }
+    return out.map(g => mkAct(g.t || "Propuesta", g.l));
+  };
+  r.actividades = group(secs.acts);
+  if (secs.cierre && secs.cierre.length) { const c = group(secs.cierre); if (c.length) r.cierre = c[0]; }
+  if (!r.cierre && r.actividades.length > 1) {
+    const l = r.actividades[r.actividades.length - 1];
+    if (/^(como cierre|para cerrar|de cierre|como actividad de cierre)/i.test(nrm(l.descripcion)) || /(cierre|salida)/i.test(l.titulo)) r.cierre = r.actividades.pop();
+  }
+  return r;
+}
+async function importWord(file) {
+  try {
+    const xml = await unzipEntry(await file.arrayBuffer(), "word/document.xml");
+    const r = parseWordPlan(docxParas(xml));
+    const total = r.actividades.length + (r.cierre ? 1 : 0);
+    if (!r.titulo && !r.fundamentacion && !total) { say("No encontré una planificación en ese archivo. Probá con otro .docx."); return; }
+    const mk = a => ({ id: uid(), titulo: a.titulo, descripcion: a.descripcion, materiales: a.materiales.map(t => newMat(t)), estado: "pendiente", fecha: "", registro: "", imgs: [] });
+    const p = normalize({ id: uid(), escuela: r.escuela, anio: r.anio, sala: r.sala, docentes: r.docentes, titulo: r.titulo || file.name.replace(/\.docx$/i, ""), duracion: r.duracion, periodo: r.periodo,
+      fundamentacion: r.fundamentacion, propositos: r.propositos, contenidos: r.contenidos, evaluacion: r.evaluacion, bibliografia: r.bibliografia,
+      actividades: r.actividades.map(mk), cierre: r.cierre ? mk(r.cierre) : newAct(), updated: Date.now() });
+    const li = (ok, t) => el("li", { class: ok ? "yes" : "no" }, el("span", { text: (ok ? "✓ " : "— ") + t }));
+    openModal(el("div", { class: "modal wide", role: "dialog", "aria-modal": "true", "aria-label": "Importar desde Word" },
+      el("h3", { text: "Planificación leída" }),
+      el("p", { class: "muted", text: "Esto es lo que encontré en «" + file.name + "». Después podés corregir todo lo que quieras." }),
+      el("ul", { class: "found" },
+        li(!!p.titulo, "Título: " + (p.titulo || "no encontrado")),
+        li(!!(p.escuela || p.sala || p.docentes), "Encabezado: " + ([p.escuela, p.anio, p.sala, p.docentes].filter(Boolean).join(" · ") || "no encontrado")),
+        li(!!p.fundamentacion.trim(), "Fundamentación" + (p.fundamentacion.trim() ? "" : ": no encontrada")),
+        li(r.propositos.length > 0, r.propositos.length + " propósitos"),
+        li(r.contenidos.length > 0, r.contenidos.length + " contenidos"),
+        li(r.actividades.length > 0, r.actividades.length + " propuestas" + (r.cierre ? " y 1 actividad de cierre" : "")),
+        li(!!p.evaluacion.trim(), "Evaluación" + (p.evaluacion.trim() ? "" : ": no encontrada"))),
+      el("p", { class: "small", text: "Las fotos del Word no se importan: agregalas de nuevo en cada propuesta. Si algo quedó en otro lugar, movelo a mano." }),
+      el("div", { class: "row" },
+        B("Crear el proyecto", "check", "primary", () => { DB.projects.push(p); saveNow(); closeModal(); mode = "edit"; go(p.id); say("Proyecto creado desde tu Word. Revisalo."); }),
+        B("Cancelar", null, "ghost", closeModal))));
+  } catch (e) {
+    say(String(e && e.message) === "nodeflate" ? "Este navegador es muy viejo para leer Word. Probá con Chrome actualizado." : "No pude leer ese archivo. Tiene que ser un Word moderno (.docx).");
+  }
+}
+function pickWord() {
+  const fi = el("input", { type: "file", accept: ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document", hidden: true });
+  fi.addEventListener("change", () => { const f = fi.files[0]; fi.remove(); if (f) importWord(f); });
+  document.body.append(fi); fi.click();
+}
+
 /* ---------- Respaldo ---------- */
 function exportBackup() {
   saveNow();
   const d = new Date(), ymd = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  download("planificaciones-" + ymd + ".json", "application/json", JSON.stringify({ app: "planificaciones-inicial", version: 1, exportedAt: d.toISOString(), projects: DB.projects, citas: DB.citas, defaults: DB.defaults }, null, 2));
-  say("Respaldo descargado. Guardalo en un lugar seguro.");
+  const images = {}; usedImgIds().forEach(id => { const m = IMG.get(id); if (m) images[id] = m; });
+  DB.lastBackup = Date.now(); saveNow();
+  download("planificaciones-" + ymd + ".json", "application/json", JSON.stringify({ app: "planificaciones-inicial", version: 2, exportedAt: d.toISOString(), projects: DB.projects, citas: DB.citas, banco: DB.banco, defaults: DB.defaults, images }));
+  say("Respaldo descargado (incluye las fotos). Guardalo en un lugar seguro.");
+  if (!currentId) renderHome();
 }
-function importBackup(text) {
+async function importBackup(text) {
   let d; try { d = JSON.parse(text); } catch (e) { say("Ese archivo no es un respaldo válido."); return; }
   const arr = Array.isArray(d) ? d : d && d.projects;
   if (!Array.isArray(arr)) { say("Ese archivo no es un respaldo válido."); return; }
   let add = 0, upd = 0;
+  if (d && d.images && typeof d.images === "object") {
+    for (const id of Object.keys(d.images)) {
+      const m = d.images[id];
+      if (!m || typeof m.data !== "string" || !m.data.startsWith("data:image/") || IMG.has(id)) continue;
+      const rec = { data: m.data, w: Number(m.w) || 1, h: Number(m.h) || 1 };
+      IMG.set(id, rec); await idbReq("readwrite", st => st.put({ id, data: rec.data, w: rec.w, h: rec.h }));
+    }
+  }
   for (const raw of arr) {
     const q = normalize(raw); if (!q) continue;
     const i = DB.projects.findIndex(x => x.id === q.id);
     if (i < 0) { DB.projects.push(q); add++; } else if (q.updated > DB.projects[i].updated) { DB.projects[i] = q; upd++; }
   }
   if (d && Array.isArray(d.citas)) d.citas.forEach(c => { if (c && c.texto && !DB.citas.some(x => x.id === c.id || x.texto === c.texto)) DB.citas.push({ id: S(c.id) || uid(), texto: S(c.texto), pag: S(c.pag) }); });
+  if (d && Array.isArray(d.banco)) d.banco.map(normBanco).filter(Boolean).forEach(b => { if (!DB.banco.some(x => x.id === b.id || (x.titulo === b.titulo && x.descripcion === b.descripcion))) DB.banco.push(b); });
   saveNow(); renderApp();
   say(add || upd ? "Importados: " + add + " nuevos y " + upd + " actualizados." : "No había nada nuevo para importar.");
 }
@@ -1061,9 +1605,16 @@ setTema(temaInicial);
 $("#btnTema").addEventListener("click", () => setTema(document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro"));
 window.addEventListener("beforeunload", () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* nada */ } });
 load();
-if (!DB.seeded && !DB.projects.length) { DB.projects.push(sampleProject()); DB.seeded = true; saveNow(); }
+if (!DB.seeded && !DB.projects.length) {
+  const sp = sampleProject();
+  sp.contenidos = ["Exploración sensorial de elementos de la flora y la fauna autóctonas.", "Reconocimiento de algunas aves y árboles característicos de la región.", "Juego, movimiento y expresión a partir de lo explorado.", "Primeros gestos de cuidado del ambiente natural."];
+  sp.evaluacion = "Se observará cómo los niños y las niñas exploran los materiales naturales, qué gestos, sonidos y palabras usan para expresar lo que descubren, y cómo participan de los juegos y la salida compartida.";
+  sp.bibliografia = "Diseño Curricular para la Educación Inicial de Río Negro (2019). Audios de cantos de aves de la región. Fotografías propias de la flora y la fauna local.";
+  DB.projects.push(normalize(sp)); DB.seeded = true; DB.lastBackup = Date.now(); saveNow();
+}
 showBanner(); setSaved(storageOK ? "✓ Guardado" : "");
 renderHome();
+imgsInit().then(() => { gcImgs(); if (currentId) renderApp(); });
 </script>
 </body>
 </html>
